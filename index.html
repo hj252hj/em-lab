@@ -152,7 +152,10 @@
     border-radius: 16px;
     padding: 12px;
     box-shadow: 0 24px 50px rgba(2, 8, 20, .45);
+    min-width: 0;
+    -webkit-user-select: none; user-select: none;
   }
+  .stage canvas { -webkit-user-select: none; user-select: none; touch-action: none; }
   .stage-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 2px 4px 10px; font-size: 11.5px; color: var(--muted);
@@ -265,10 +268,11 @@
 
   /* 场景 06 读数面板：固定宽度，避免正负号出现/消失时抖动 */
   #w_readout {
-    width: 244px; max-width: 100%;
+    width: 296px; max-width: 100%;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
+  #w_readout .ro-row > span { white-space: nowrap; }
   #w_readout .ro-row b {
     min-width: 5.2em; text-align: right; white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -403,12 +407,13 @@
   }
 
   /* ---------- 右侧控制面板 ---------- */
-  .panel { display: flex; flex-direction: column; gap: 12px; }
+  .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 13px 13px 14px;
+    min-width: 0;
   }
   .card h2 {
     display: flex; align-items: center; gap: 8px;
@@ -460,7 +465,7 @@
   .q-value.pos { color: #ff9d8f; }
   .q-value.neg { color: #8db4ff; }
 
-  .hint { margin: 9px 0 0; font-size: 10.5px; line-height: 1.7; color: #7f93ad; }
+  .hint { margin: 9px 0 0; font-size: 12px; line-height: 1.7; color: #9fb3c8; }
   .empty { font-size: 11.5px; line-height: 1.65; color: #7f93ad; }
 
   #qSlider {
@@ -574,8 +579,53 @@
     border-radius: 8px;
   }
   .formula em { font-style: normal; color: var(--accent); }
-  .note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.75; color: #7f93ad; }
+  .note { margin: 8px 0 0; font-size: 12px; line-height: 1.75; color: #9fb3c8; }
   .note b { font-weight: 600; color: #b6c8dc; }
+
+  /* ---------- 推导过程 ---------- */
+  .derivation {
+    margin-top: 9px; padding: 9px 11px 8px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, .055);
+    border: 1px dashed rgba(125, 211, 252, .26);
+  }
+  .derivation[hidden] { display: none; }
+  .dv-title {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 6px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1px;
+    color: #7dd3fc;
+    cursor: pointer; user-select: none;
+  }
+  .dv-title::before {
+    content: ""; width: 3px; height: 10px; border-radius: 2px;
+    background: linear-gradient(180deg, #38bdf8, #2dd4bf);
+  }
+  .dv-title::after {
+    content: "▾"; margin-left: auto; font-size: 10px; color: #38bdf8;
+    transition: transform .18s ease;
+  }
+  .dv-tip {
+    font-size: 10px; color: #6b7f99; font-weight: 400; letter-spacing: .3px;
+  }
+  .derivation.is-collapsed .dv-title::after { transform: rotate(-90deg); }
+  .derivation.is-collapsed .dv-sub,
+  .derivation.is-collapsed .dv-step { display: none; }
+  .dv-sub {
+    margin: 7px 0 3px; font-size: 10.5px; font-weight: 600; color: #93c5fd;
+  }
+  .dv-sub:first-of-type { margin-top: 0; }
+  .dv-step {
+    position: relative; margin: 0 0 3px; padding-left: 11px;
+    font-size: 12px; line-height: 1.65; color: #9fb3c8;
+  }
+  .dv-step::before {
+    content: "–"; position: absolute; left: 0; color: #38bdf8;
+  }
+  .dv-eq {
+    font-family: ui-monospace, Consolas, monospace;
+    color: #cfe6ff; white-space: normal;
+  }
   .foot { margin: 2px 0 0; text-align: center; font-size: 10px; color: #5f7288; letter-spacing: .3px; }
 
   /* ---------- 场景 02：电容器充介质对比 ---------- */
@@ -616,7 +666,7 @@
   .cmp-stats b.hi { color: #7ff3e0; }
   .cmp-stats .cmp-unit {
     grid-column: 1 / -1; margin-top: 3px; padding-top: 5px;
-    font-size: 9.5px; color: #66798f;
+    font-size: 11px; color: #8ea3bd;
     border-top: 1px solid rgba(148, 163, 184, .12);
   }
   .cmp-tag { font-size: 10px; color: #7f93ad; }
@@ -630,7 +680,7 @@
   /* ---------- 响应式 ---------- */
   @media (max-width: 940px) {
     .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .workspace { grid-template-columns: 1fr; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
     .canvas-wrap { height: clamp(320px, 50vh, 520px); }
     .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .panel .card.span2 { grid-column: 1 / -1; }
@@ -641,7 +691,7 @@
     .badge { display: none; }
     h1 { font-size: 15px; }
     .logo { width: 38px; height: 38px; font-size: 12px; }
-    .panel { grid-template-columns: 1fr; }
+    .panel { grid-template-columns: minmax(0, 1fr); }
     .nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .scene-shell { padding: 8px 9px 10px; }
     .shell-head { font-size: 9.5px; letter-spacing: .6px; }
@@ -649,12 +699,47 @@
     .stage-head { flex-wrap: wrap; row-gap: 4px; }
     .stage-title { flex-wrap: wrap; row-gap: 5px; }
     .chapter { margin-left: 0; }
-    .stage-hint { display: none; }
+    .stage-hint {
+      display: block; font-size: 10px; line-height: 1.4; white-space: normal;
+    }
+    .scene b { white-space: normal; line-height: 1.35; }
     .canvas-panel { max-width: calc(100% - 16px); }
     .canvas-panel--readout { top: 8px; left: 8px; }
     .canvas-panel--legend { bottom: 8px; left: 8px; }
     .readout { font-size: 11px; }
     .legend { font-size: 9.5px; }
+  }
+
+  /* ---------- 模型新手说明（画布下方，默认展开） ---------- */
+  .model-intro {
+    margin: 12px 2px 2px;
+    padding: 12px 14px 11px;
+    border-radius: 11px;
+    background: rgba(7, 14, 26, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 12.5px;
+    line-height: 1.78;
+    color: #c2d0e0;
+  }
+  .model-intro .mi-title {
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 7px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    color: #7ff3e0;
+  }
+  .model-intro .mi-title::before {
+    content: ""; width: 3px; height: 12px; border-radius: 2px;
+    background: linear-gradient(180deg, #2dd4bf, #38bdf8);
+  }
+  .model-intro p { margin: 0 0 4px; }
+  .model-intro p:last-child { margin-bottom: 0; }
+  .model-intro b { color: #eaf2fb; font-weight: 600; }
+  .model-intro .mi-sym {
+    font-family: ui-monospace, "Cambria Math", "Times New Roman", serif;
+    color: #9fd8ff; font-weight: 600; white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    .model-intro { font-size: 11.5px; padding: 10px 12px 9px; }
   }
 </style>
 </head>
@@ -730,6 +815,10 @@
           <span class="chg"><i></i>正电荷 / 负电荷</span>
         </div>
       </div>
+      <div class="model-intro" data-intro="field-charge">
+        <div class="mi-title">新手说明 · 点电荷</div>
+        <p>全空间：真空（不导电介质，<span class="mi-sym">εᵣ</span>=1）；画布中的圆点：点电荷（红带正电、蓝带负电），带电量 <span class="mi-sym">qᵢ</span>，位于 (xᵢ, yᵢ)。电荷静止不动。默认预置为一对等量异号点电荷构成的电偶极子。</p>
+      </div>
       <div class="canvas-wrap" id="capWrap" hidden>
         <canvas id="cap_cv"></canvas>
         <div class="readout" id="cap_readout">
@@ -740,6 +829,14 @@
           <span><i></i>等势线 φ</span>
           <span>ε₀ = 1 的相对单位</span>
         </div>
+      </div>
+      <div class="model-intro" data-intro="field-cap-twin" hidden>
+        <div class="mi-title">新手说明 · 平行双线电容</div>
+        <p>到左轴线距离 r₁≤a：左导线，导电铜，带正电荷；到右轴线距离 r₂≤a：右导线，导电铜，带负电荷；r₁>a 且 r₂>a：不导电介质（<span class="mi-sym">εᵣ</span>）；两线轴线间距为 <span class="mi-sym">D</span>。电荷静止不动。</p>
+      </div>
+      <div class="model-intro" data-intro="field-cap-coax" hidden>
+        <div class="mi-title">新手说明 · 同轴线电容</div>
+        <p>r≤a，是导电铜，带正电荷；a&lt;r&lt;b，是不导电介质；r=b，是导电金属外壳（忽略厚度），带负电荷。电荷静止不动。</p>
       </div>
     </section>
 
@@ -764,7 +861,7 @@
             <span class="q-value pos" id="qValue">+1.0</span>
           </div>
           <input type="range" id="qSlider" min="-2" max="2" step="0.5" value="1" aria-label="电荷量 q" />
-          <div class="ticks"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span></div>
+          <div class="ticks"><span>−2</span><span>−1</span><span>0(跳过)</span><span>+1</span><span>+2</span></div>
           <p class="hint">滑杆范围 −2 ~ +2，步进 0.5；q = 0 会被自动跳过。</p>
         </div>
       </section>
@@ -793,6 +890,20 @@
         <h2><span>04</span>物理模型</h2>
         <div class="formula">E(x,y) = Σ k·q<sub>i</sub> / r<sub>i</sub><sup>2</sup> · r̂<sub>i</sub></div>
         <div class="formula">φ(x,y) = Σ k·q<sub>i</sub> / r<sub>i</sub></div>
+        <div class="derivation">
+          <div class="dv-title">推导过程</div>
+          <div class="dv-sub">点电荷</div>
+          <p class="dv-step"><span class="dv-eq">F = kQq/r²</span> — 库仑定律，两点电荷间的作用力。</p>
+          <p class="dv-step"><span class="dv-eq">E = F/q = kQ/r²</span> — 取单位正电荷受力，得电场强度。</p>
+          <p class="dv-step"><span class="dv-eq">∮E·dS = Q/ε₀ ⇒ E·4πr² = Q/ε₀ ⇒ E = kQ/r²</span> — 高斯定理，球对称。</p>
+          <p class="dv-step"><span class="dv-eq">φ = ∫ᵣ^∞ E dr = kQ/r</span> — 取无穷远 φ = 0，E = −∇φ。</p>
+          <p class="dv-step"><span class="dv-eq">E = −dφ/dr = kQ/r²</span> — 由电势求回电场。</p>
+          <div class="dv-sub">电偶极子</div>
+          <p class="dv-step"><span class="dv-eq">φ = kQ/r₁ + k(−Q)/r₂</span> — 两点电荷的电势标量叠加。</p>
+          <p class="dv-step"><span class="dv-eq">r ≫ l：r₁ ≈ r − (l/2)cosθ，r₂ ≈ r + (l/2)cosθ</span> — 远场近似。</p>
+          <p class="dv-step"><span class="dv-eq">φ ≈ kp·cosθ/r²，p = Ql</span> — 偶极矩 p，远场电势按 1/r² 衰减。</p>
+          <p class="dv-step"><span class="dv-eq">E = −∇φ ⇒ E_r = 2kp·cosθ/r³，E_θ = kp·sinθ/r³</span> — 球坐标求梯度。</p>
+        </div>
         <p class="note">
           <b>k = 1</b>（可视化缩放，不做真实单位换算）。场点距离以 <b>100 px 记为 1 个长度单位</b>，仅影响数值显示，不改变场的形状。<br>
           电场线从正电荷周围均匀出发，沿 <b>E/|E|</b> 以固定步长 <b>2.5 px</b> 积分，终止于负电荷或画布边界；若没有正电荷，则从负电荷出发沿 <b>−E</b> 方向积分。<br>
@@ -830,6 +941,7 @@
           <input type="range" class="slider epsr" id="cap_eps" min="1" max="10" step="0.1" value="1" aria-label="相对介电常数 εᵣ" />
           <div class="ticks"><span>1</span><span>10</span></div>
         </div>
+        <button class="btn ghost" type="button" id="cap_btnBaE">典型值：同轴线 b/a = e（C = 2πε）</button>
         <div class="stat"><span>单位长度电容 C</span><b id="cap_cVal">1.05</b></div>
       </section>
 
@@ -837,6 +949,24 @@
         <h2><span>06</span>物理模型</h2>
         <div class="formula" id="cap_formula1">C = π·ε / ln(D/a)</div>
         <div class="formula" id="cap_formula2">φ = Σ (λ/2πε)·ln(1/r)</div>
+        <div class="derivation" id="cap_derTwin">
+          <div class="dv-title">推导过程</div>
+          <div class="dv-sub">平行双线电容</div>
+          <p class="dv-step"><span class="dv-eq">E = (λ/2πε)·(1/r + 1/(D−r))</span> — 两根带 ±λ 的导线电场叠加。</p>
+          <p class="dv-step"><span class="dv-eq">U = ∫ₐ^(D−a) E dr = (λ/πε)·ln((D−a)/a)</span> — 从 a 积到 D−a 得两线间电压。</p>
+          <p class="dv-step"><span class="dv-eq">U ≈ (λ/πε)·ln(D/a)</span> — D ≫ a 时 D−a ≈ D。</p>
+          <p class="dv-step"><span class="dv-eq">C₀ = λ/U = πε/ln(D/a)</span> — 由 C = Q/U 得单位长度电容。</p>
+          <p class="dv-step"><span class="dv-eq">E = λ/(2πεr) ⇒ φ(r) = (λ/2πε)·ln(r₀/r)</span> — 高斯定理求电场，再积分为电势。</p>
+          <p class="dv-step"><span class="dv-eq">r₀ 必须有限</span> — 无限长导线不能取无穷远为 φ = 0 的点。</p>
+        </div>
+        <div class="derivation" id="cap_derCoax" hidden>
+          <div class="dv-title">推导过程</div>
+          <div class="dv-sub">同轴线电容</div>
+          <p class="dv-step"><span class="dv-eq">E = λ/(2πεr)</span> — 高斯定理，柱对称。</p>
+          <p class="dv-step"><span class="dv-eq">U = ∫ₐ^b E dr = (λ/2πε)·ln(b/a)</span> — 从内导体积分到外导体。</p>
+          <p class="dv-step"><span class="dv-eq">C₀ = λ/U = 2πε/ln(b/a)</span> — 由 C = Q/U 得单位长度电容。</p>
+          <p class="dv-step"><span class="dv-eq">φ(r) = (λ/2πε)·ln(b/r)</span> — 取外导体 φ = 0 积分得电势。</p>
+        </div>
         <p class="note" id="cap_note">
           取 <b>ε₀ = 1</b> 的相对单位，介质中 ε = εᵣ·ε₀ = εᵣ；长度为相对长度单位。线电荷密度取 λ = 1 仅用于电位分布的形状演示。<br>
           平行双线在 <b>D ≫ a</b> 近似下 C = πε/ln(D/a)；同轴线 C = 2πε/ln(b/a)。<b>C 只由导体几何与介质决定</b>，与所带电荷无关。
@@ -872,11 +1002,12 @@
           <canvas id="d_cv"></canvas>
           <div class="readout" id="d_readout">
             <div class="ro-title">区域读数 · 相对单位</div>
-            <div class="ro-row"><span>空气 E₀</span><b class="hi">2.00</b></div>
-            <div class="ro-row"><span>介质 E</span><b class="hi">0.50</b></div>
-            <div class="ro-row"><span>D（全程）</span><b>2.00</b></div>
-            <div class="ro-row"><span>P = σₚ</span><b>1.50</b></div>
-            <div class="ro-row"><span>σₚ 上 / 下</span><b>−1.50 / +1.50</b></div>
+            <div class="ro-row"><span>空气 E₀</span><b class="hi" id="d_roE0">2.00</b></div>
+            <div class="ro-row"><span>介质 E</span><b class="hi" id="d_roEd">0.50</b></div>
+            <div class="ro-row"><span>D（全程）</span><b id="d_roD">2.00</b></div>
+            <div class="ro-row"><span>P = σₚ</span><b id="d_roP">1.50</b></div>
+            <div class="ro-row"><span>σₚ 上 / 下</span><b id="d_roSP">−1.50 / +1.50</b></div>
+            <div class="ro-row"><span>总电压 U</span><b class="hi" id="d_roU">40.00</b></div>
             <div class="ro-pos" id="d_roPos">ε₀ = 1 · 厚度 40% · 拖动介质板可移动</div>
           </div>
           <div class="legend">
@@ -885,6 +1016,10 @@
             <span class="chg"><i></i>极化电荷 +σₚ / −σₚ</span>
             <span>E、D 为相对值（取 ε₀ = 1）</span>
           </div>
+        </div>
+        <div class="model-intro" data-intro="dielectric-pol">
+          <div class="mi-title">新手说明 · 极化与边界</div>
+          <p>y=0：下极板，导电金属，带负电荷（自由电荷面密度 −σ）；0&lt;y&lt;y₁ 与 y₂&lt;y&lt;H：空气（不导电介质，εᵣ=1）；y₁&lt;y&lt;y₂：介质板，不导电介质（εᵣ>1）；y=H：上极板，导电金属，带正电荷（自由电荷面密度 σ）。电荷静止不动，介质两表面产生束缚极化电荷（上表面负、下表面正）。</p>
         </div>
 
         <div class="cmp-wrap" id="d_cmpWrap" hidden>
@@ -900,6 +1035,15 @@
             </p>
           </div>
 
+          <label class="switch" style="margin: 6px 0 8px;">
+            <span>
+              <b>遮住数值先预测</b>
+              <small>开启后下方 C / Q / W 等数值隐藏，点击画布或切换再揭晓</small>
+            </span>
+            <input type="checkbox" id="d_hideStats" />
+            <span class="sw"></span>
+          </label>
+
           <div class="cmp-grid">
             <section class="cmp-col">
               <div class="cmp-head"><b>恒压</b><small>接电源 · U 恒定</small></div>
@@ -914,6 +1058,11 @@
               <div class="cmp-stats" id="d_statsQ"></div>
               <div class="cmp-tag">固定量：<b>Q = 1</b> · 介质颜色越深极化越强</div>
             </section>
+          </div>
+
+          <div class="model-intro" data-intro="dielectric-cmp" hidden>
+            <div class="mi-title">新手说明 · 充介质对比（恒压 / 恒电荷）</div>
+            <p>左列（恒压）：极板间 0&lt;y&lt;d 充满介质（不导电介质，εᵣ），极板为导电金属，接电源、电压 U 固定；右列（恒电荷）：极板间同样充满介质（εᵣ），充电后断开电源、电荷 Q 固定。电荷静止不动。</p>
           </div>
 
           <p class="cmp-foot">
@@ -943,6 +1092,7 @@
             <div class="ctl-head"><span>介质厚度占比</span><b id="d_ratioVal">40%</b></div>
             <input type="range" class="slider thick" id="d_ratio" min="0" max="100" step="1" value="40" aria-label="介质板厚度占极板间距比例" />
             <div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+            <div style="font-size: 10.5px; color: #8ba0b8; margin-top: 2px;">厚度只改变几何，总电压 U 随之变化，E₀、E、D、P 不变。</div>
           </div>
 
           <button class="btn wide ghost" id="d_btnReset" type="button">↺ 恢复默认参数</button>
@@ -982,6 +1132,15 @@
           <div class="formula">D = σ（无介质区与介质区相同）</div>
           <div class="formula">E₀ = σ / ε₀　　E = E₀ / εᵣ</div>
           <div class="formula">P = ε₀(εᵣ−1)E　　σₚ = P</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">D = ε₀E + P</span> — 电位移矢量的定义式。</p>
+            <p class="dv-step"><span class="dv-eq">P = ε₀χₑE = ε₀(εᵣ−1)E</span> — 线性介质，χₑ = εᵣ − 1。</p>
+            <p class="dv-step"><span class="dv-eq">D = ε₀E + ε₀(εᵣ−1)E = ε₀εᵣE = εE</span> — 合并得 D = εE。</p>
+            <p class="dv-step"><span class="dv-eq">极板表面高斯定理得空气区 D₀ = σ；介质分界面无自由电荷 D₁ₙ = D₂ₙ ⇒ 全程 D = σ</span> — 法向 D 连续，等于极板自由面密度。</p>
+            <p class="dv-step"><span class="dv-eq">E₀ = σ/ε₀，E = σ/(ε₀εᵣ) = E₀/εᵣ</span> — 介质内电场降为 1/εᵣ。</p>
+            <p class="dv-step"><span class="dv-eq">σₚ = P·n = P</span> — 介质表面极化电荷面密度。</p>
+          </div>
           <p class="note">
             <b>相对单位：</b>取 <b>ε₀ = 1</b>、σ 为相对面密度，因此空气区 <b>E₀ = σ</b>，介质区 <b>E = σ/εᵣ</b>，而 <b>D 全程 = σ</b>。<br>
             电场线为竖直直线，线密度 ∝ E：介质内 E 降为 1/εᵣ，线距增大为 εᵣ 倍；D 线全程等距，可叠加对比。<br>
@@ -994,6 +1153,19 @@
           <div class="formula">C = εᵣ·C₀　（C₀ = 1）</div>
           <div class="formula">恒压：E = E₀　D = εᵣD₀　Q = CU　W = ½CU²</div>
           <div class="formula">恒电荷：D = D₀　E = D/ε　U = Q/C　W = Q²/(2C)</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">C = Q/U</span> — 电容的定义式。</p>
+            <p class="dv-step"><span class="dv-eq">C = εS/d，ε = εᵣε₀，所以 C = εᵣ·(ε₀S/d) = εᵣC₀</span> — 由平行板电容公式，真空 C₀ = ε₀S/d，充介质后 C 增大为 εᵣ 倍。</p>
+            <p class="dv-sub">恒压（U 固定）</p>
+            <p class="dv-step"><span class="dv-eq">Q = CU = εᵣC₀U ⇒ Q = εᵣQ₀</span> — 电荷随电容增大。</p>
+            <p class="dv-step"><span class="dv-eq">E = U/d</span> — 电压、间距不变，E 不变。</p>
+            <p class="dv-step"><span class="dv-eq">D = εE ⇒ D = εᵣD₀，W = ½CU² ⇒ W = εᵣW₀</span> — D 与能量增大为 εᵣ 倍。</p>
+            <p class="dv-sub">恒电荷（Q 固定）</p>
+            <p class="dv-step"><span class="dv-eq">D = Q/S</span> — 电荷、面积不变，D 不变。</p>
+            <p class="dv-step"><span class="dv-eq">E = D/ε ⇒ E = E₀/εᵣ，U = Q/C ⇒ U = U₀/εᵣ</span> — E、U 降为 1/εᵣ。</p>
+            <p class="dv-step"><span class="dv-eq">W = Q²/(2C) ⇒ W = W₀/εᵣ</span> — 电场能量降为 1/εᵣ。</p>
+          </div>
           <p class="note">
             平行板面积、间距取相对单位 <b>1</b>，真空时 C₀ = 1、E₀ = D₀ = U₀ = Q₀ = 1、W₀ = ½。<br>
             <b>两种情形电容相同</b>，都是 C = εᵣC₀；差别在于哪个量被固定——恒压固定 U，恒电荷固定 Q。
@@ -1039,6 +1211,10 @@
             <span class="chg"><i></i>正电极 / 负电极</span>
           </div>
         </div>
+        <div class="model-intro" data-intro="conduction-field">
+          <div class="mi-title">新手说明 · 两媒质电流场</div>
+          <p>x<0：媒质 1，导电介质（电导率 σ₁）；x>0：媒质 2，导电介质（电导率 σ₂）；x=0：两种媒质分界面；彩色圆点：电极（红正蓝负，导电金属，维持电压）。电流从正电极流出，经两种媒质流向负电极。</p>
+        </div>
         <div class="canvas-wrap" id="c_coaxWrap" hidden>
           <canvas id="c_coax_cv"></canvas>
           <div class="readout" id="c_coaxReadout">
@@ -1051,6 +1227,10 @@
             <span class="mag"><i></i>|J| 底色（越深越大）</span>
             <span class="chg"><i></i>内导体 a / 外导体 b</span>
           </div>
+        </div>
+        <div class="model-intro" data-intro="conduction-coax" hidden>
+          <div class="mi-title">新手说明 · 同轴电缆绝缘电阻</div>
+          <p>r≤a，是导电铜；a&lt;r&lt;b，是绝缘介质（有微弱电导率 σ）；r=b，是导电金属网（无厚度）。电流从内导体径向流出，穿过绝缘层，从外导体流出。</p>
         </div>
       </section>
 
@@ -1115,6 +1295,7 @@
             <input type="checkbox" id="c_chkSigma" checked />
             <span class="sw"></span>
           </label>
+          <div class="stat"><span>自检：分界面 max |J₁ₙ/J₂ₙ − 1|</span><b id="c_jnCheck">—</b></div>
         </section>
 
         <section class="card span2 c-field-card">
@@ -1123,6 +1304,15 @@
           <div class="formula">φ<sub>2</sub> = 2σ<sub>1</sub>q/(σ<sub>1</sub>+σ<sub>2</sub>)/r</div>
           <div class="formula">J(x,y) = σ(x)·E(x,y)　（σ = σ₁ 左 / σ₂ 右）</div>
           <div class="formula">tanθ<sub>2</sub> / tanθ<sub>1</sub> = σ<sub>2</sub> / σ<sub>1</sub></div>
+          <p class="note" style="margin: 6px 0 0; font-size: 11px; color: #9fb3c8;">注：q = I/(4πσ₁) 为点电极等效源强（取相对值 ±1）；上式以电极位于媒质 1 为例，位于媒质 2 时 σ₁、σ₂ 互换。</p>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">∇·J = 0 ⇒ J₁ₙ = J₂ₙ</span> — 恒定电流场无源（分界面外），法向电流密度连续。</p>
+            <p class="dv-step"><span class="dv-eq">∇×E = 0 ⇒ E₁ₜ = E₂ₜ</span> — 恒定电场无旋，切向电场强度连续。</p>
+            <p class="dv-step"><span class="dv-eq">J = σE ⇒ J₁ₜ/σ₁ = J₂ₜ/σ₂</span> — 由欧姆定律化成切向电流密度关系。</p>
+            <p class="dv-step"><span class="dv-eq">tanθ = Jₜ / Jₙ</span> — θ 为电流线与分界面法线的夹角。</p>
+            <p class="dv-step"><span class="dv-eq">tanθ₂ / tanθ₁ = (J₂ₜ/J₂ₙ) / (J₁ₜ/J₁ₙ) = σ₂ / σ₁</span> — 两式相比消去 Jₙ 得电流线折射定律。</p>
+          </div>
           <p class="note">
             <b>近似模型：</b>电极按两媒质稳恒电流场的镜像解叠加（k = 1）：源所在区取 <b>q/r + 镜像项</b>，另一区取 <b>透射项</b>；场点距离以 <b>100 px 记为 1 个长度单位</b>，仅影响数值显示。E 由镜像源库仑场叠加，电流密度取 <b>J = σE</b>，σ 由场点所在半区决定。<br>
             恒定电流场满足 <b>∇·J = 0</b>，电流线不中断；分界处 J 法向连续、E 切向连续，电流线与等势线在分界处折转，满足 <b>tanθ₂/tanθ₁ = σ₂/σ₁</b>（θ 为电流线与法线的夹角）。<br>
@@ -1149,6 +1339,13 @@
           </div>
           <div class="stat"><span>单位长度绝缘电阻 R</span><b id="c_RVal">0.22</b></div>
           <div class="formula">R = ln(b/a) / (2πσ)</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">J(r) = I/(2πr)</span> — 电流沿径向，单位长度柱面上均匀分布。</p>
+            <p class="dv-step"><span class="dv-eq">E(r) = J/σ = I/(2πσr)</span> — 欧姆定律 J = σE。</p>
+            <p class="dv-step"><span class="dv-eq">U = ∫ₐ^b E dr = I/(2πσ)·ln(b/a)</span> — 电压为 E 从 a 到 b 的线积分。</p>
+            <p class="dv-step"><span class="dv-eq">R = U/I = ln(b/a)/(2πσ)</span> — 绝缘电阻定义。</p>
+          </div>
           <p class="note">
             相对单位：单位长度取 <b>1</b>、内外导体间电压取 <b>U = 1</b>，泄漏电流 <b>I = U/R</b>，故 <b>J(r) = σU/(r·ln(b/a)) ∝ 1/r</b>，σ 增大时 J 整体增大，<b>E = J/σ</b>。
             <b>R = ln(b/a)/(2πσ)</b> 随 σ 增大而减小、随 b/a 增大而增大。
@@ -1195,6 +1392,22 @@
             <span class="mag"><i></i>|B| 底色（越深越强）</span>
             <span>μ₀ = 1 · 100 px = 1 长度单位</span>
           </div>
+        </div>
+        <div class="model-intro" data-intro="mag-straight">
+          <div class="mi-title">新手说明 · 长直导线</div>
+          <p>r≤a：长直导线（截面垂直纸面），导电铜，通恒定电流 I（⊙ 向外 / ⊗ 向内）；r>a：真空（μᵣ=1）。电流沿导线轴向恒定流动，在周围产生闭合圆形磁场。</p>
+        </div>
+        <div class="model-intro" data-intro="mag-solenoid" hidden>
+          <div class="mi-title">新手说明 · 螺线管</div>
+          <p>r&lt;R（且 |x|≤l/2）：管内区域，真空（μᵣ=1），磁场沿轴向近似均匀；r=R：螺线管壁，导电铜线圈（匝密度 n，通恒定电流 I）；r>R：管外区域，真空（μᵣ=1），磁场极弱。</p>
+        </div>
+        <div class="model-intro" data-intro="mag-ind-twin" hidden>
+          <div class="mi-title">新手说明 · 平行双线自感</div>
+          <p>到左轴线距离 r₁≤a：左导线，导电铜，通电流 I；到右轴线距离 r₂≤a：右导线，导电铜，通反向电流 −I；其余区域：真空（μᵣ=1）；两线轴线间距为 D。电流从左导线流出、经右导线流回，在两线之间建立磁场。</p>
+        </div>
+        <div class="model-intro" data-intro="mag-ind-mutual" hidden>
+          <div class="mi-title">新手说明 · 长直导线与矩形回路互感</div>
+          <p>x=0：无限长直导线，导电铜，通恒定电流 I；d≤x≤d+w、0≤y≤l：矩形导电铜线框（开路，I₂=0）；其余区域：真空（μᵣ=1）。直导线电流产生的磁场穿过矩形线框形成互感磁通。</p>
         </div>
       </section>
 
@@ -1276,6 +1489,17 @@
           <h2><span>03</span>物理模型</h2>
           <div class="formula">长直导线　B = μ₀I / (2πr)</div>
           <div class="formula">螺线管　B = μ₀nI（n 为匝密度，管内近似均匀）</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <div class="dv-sub">长直导线</div>
+            <p class="dv-step"><span class="dv-eq">∮B·dl = μ₀I</span> — 安培环路定理。</p>
+            <p class="dv-step"><span class="dv-eq">B·2πr = μ₀I</span> — 取以导线为心的同心圆为回路。</p>
+            <p class="dv-step"><span class="dv-eq">B = μ₀I/(2πr)</span> — 解得磁感应强度，与 r 成反比。</p>
+            <div class="dv-sub">螺线管</div>
+            <p class="dv-step"><span class="dv-eq">∮B·dl = B·l</span> — 取矩形回路，长边在管内、平行于轴线。</p>
+            <p class="dv-step"><span class="dv-eq">B·l = μ₀·(n·l)·I</span> — 回路包围的电流为 n·l·I。</p>
+            <p class="dv-step"><span class="dv-eq">B = μ₀nI</span> — 管外磁场近似为零，得管内均匀磁场。</p>
+          </div>
           <p class="note">
             <b>相对单位：μ₀ = 1</b>，距离以 <b>100 px 记为 1 个长度单位</b>，仅影响数值显示，不改变场的形状。<br>
             长直导线垂直于画布：⊙ 表示电流向外、⊗ 表示向内；磁场线是以导线为圆心的<b>同心圆</b>，方向由右手定则确定（向外 → 逆时针，向内 → 顺时针）。B 与 r 成反比，<b>r 加倍则 B 减半</b>。<br>
@@ -1287,6 +1511,20 @@
           <h2><span>04</span>电感计算</h2>
           <div class="formula" id="m_indFormula1">L = (μ₀/π)·ln(D/a)</div>
           <div class="formula" id="m_indFormula2">单位长度外自感 · 未计内自感</div>
+          <div class="derivation" id="m_derTwin">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">B(x) = μ₀I/(2πx) + μ₀I/[2π(D−x)]</span> — 两导线通反向电流，两线连线上磁场同向叠加（x 为距左线轴线距离）。</p>
+            <p class="dv-step"><span class="dv-eq">Φ = ∫ₐ^(D−a) B(x) dx</span> — 单位长度内穿过两线间面积的磁通。</p>
+            <p class="dv-step"><span class="dv-eq">Φ = (μ₀I/π)·ln[(D−a)/a] ≈ (μ₀I/π)·ln(D/a)</span> — 积分后取 D ≫ a 近似。</p>
+            <p class="dv-step"><span class="dv-eq">L = Φ/I = (μ₀/π)·ln(D/a)</span> — 自感定义，未计内自感。</p>
+          </div>
+          <div class="derivation" id="m_derMutual" hidden>
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">B(x) = μ₀I/(2πx)</span> — 长直导线在距 x 处的磁场。</p>
+            <p class="dv-step"><span class="dv-eq">dΦ = B·l dx = μ₀Il/(2πx) dx</span> — 穿过宽 dx 窄条的磁通（l 为沿导线边长）。</p>
+            <p class="dv-step"><span class="dv-eq">Φ = ∫_d^(d+w) dΦ = (μ₀Il/2π)·ln((d+w)/d)</span> — 从近边 d 积到远边 d+w。</p>
+            <p class="dv-step"><span class="dv-eq">M = Φ/I = (μ₀l/2π)·ln((d+w)/d)</span> — 互感定义。</p>
+          </div>
           <p class="note" id="m_indNote">
             取 <b>μ₀ = 1</b> 的相对单位，a、D 为相对长度；L 为平行双线的<b>单位长度外自感</b>，采用 D ≫ a 近似，<b>未计内自感</b>。
           </p>
@@ -1341,6 +1579,18 @@
             <span class="chg"><i></i>接地平面 · 表面 φ = 0</span>
           </div>
         </div>
+        <div class="model-intro" data-intro="image-plane">
+          <div class="mi-title">新手说明 · 平面镜像</div>
+          <p>y>0（导体上方）：真空（εᵣ=1），含点电荷 q（带电体，距平面 d）；y=0：接地导体平面，导电金属，电势 φ=0；y<0：导体内部，场为零（镜像电荷 −q 为等效虚拟电荷，非真实存在）。电荷静止不动，导体表面感应出异号电荷。</p>
+        </div>
+        <div class="model-intro" data-intro="image-sphere" hidden>
+          <div class="mi-title">新手说明 · 导体球镜像</div>
+          <p>r>R（球外）：真空（εᵣ=1），含点电荷 q（距球心 d，d>R）；r=R：接地导体球面，导电金属，电势 φ=0；r&lt;R（球内）：导体内部，场为零（镜像电荷 q′=−(R/d)q 为等效虚拟电荷，距球心 b=R²/d）。电荷静止不动，球面感应出异号电荷。</p>
+        </div>
+        <div class="model-intro" data-intro="image-corner" hidden>
+          <div class="mi-title">新手说明 · 角形区域</div>
+          <p>0&lt;φ&lt;θ：两导体平面所夹角形区，真空（εᵣ=1），φ=θ/2 角平分线上距顶点 ρ 处有点电荷 q；φ=0 与 φ=θ：接地导体平面（电势为 0）；其余区域：导体内部，E=0（外部 N=360°/θ−1 个镜像电荷为等效虚拟电荷）。</p>
+        </div>
       </section>
 
       <aside class="panel">
@@ -1349,13 +1599,13 @@
           <div class="ctl">
             <div class="ctl-head"><span>点电荷量 q</span><b id="i_qVal">+1.0</b></div>
             <input type="range" class="slider" id="i_q" min="-2" max="2" step="0.5" value="1" aria-label="点电荷量 q" />
-            <div class="ticks"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span></div>
+            <div class="ticks"><span>−2</span><span>−1</span><span>0(跳过)</span><span>+1</span><span>+2</span></div>
           </div>
           <p class="hint">拖动电荷可在导体上方移动，无法进入导体；q = 0 会被自动跳过。</p>
           <button class="btn wide ghost" id="i_btnReset" type="button">↺ 恢复预置</button>
           <div class="stat"><span>镜像电荷 −q</span><b id="i_imgVal">−1.0</b></div>
           <div class="stat"><span>距平面 d</span><b id="i_dVal">—</b></div>
-          <div class="stat"><span>受力 F = q²/(16πε₀d²)</span><b id="i_forceVal">—</b></div>
+          <div class="stat"><span>受力 F = kq²/(4d²)</span><b id="i_forceVal">—</b></div>
         </section>
 
         <section class="card" data-icard="plane">
@@ -1390,14 +1640,24 @@
           <h2><span>03</span>物理模型</h2>
           <div class="formula">E(x,y) = Σ k·q<sub>i</sub> / r<sub>i</sub><sup>2</sup> · r̂<sub>i</sub>　（k = 1）</div>
           <div class="formula">φ(x,y) = Σ k·q<sub>i</sub> / r<sub>i</sub>　（k = 1）</div>
-          <div class="formula">σ(x) = −ε₀ ∂φ/∂n　（ε₀ = 1）</div>
-          <div class="formula">F = q² / (16π ε₀ d²)　（ε₀ = 1，d 为电荷到平面距离）</div>
+          <div class="formula">σ(x) = −ε₀ ∂φ/∂n　（k = 1，即 4πε₀ = 1）</div>
+          <div class="formula">F = q² / (16π ε₀ d²)　（k = 1，即 4πε₀ = 1；d 为电荷到平面距离）</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">∇²φ = 0（y &gt; 0），φ(y=0) = 0</span> — 上半空间满足 Laplace 方程与接地边界条件。</p>
+            <p class="dv-step"><span class="dv-eq">在 y &lt; 0 对称位置放 −q</span> — 使平面上任一点 φ = kq/r₁ − kq/r₂ = 0。</p>
+            <p class="dv-step"><span class="dv-eq">φ(x,y) = k·q/r₁ − k·q/r₂（仅取上半空间）</span> — 电势标量叠加，由唯一性定理此解即为真实电势。</p>
+            <p class="dv-step"><span class="dv-eq">E(x,y) = −∇φ = k·q/r₁²·r̂₁ − k·q/r₂²·r̂₂</span> — q 与镜像 −q 的电场矢量叠加。</p>
+            <p class="dv-step"><span class="dv-eq">平面上切向分量抵消（Eₜ = 0），只剩法向分量</span> — 场线垂直进入导体平面。</p>
+            <p class="dv-step"><span class="dv-eq">σ(x) = ε₀Eₙ</span> — 导体表面感应电荷等于法向电场分量乘以 ε₀。</p>
+            <p class="dv-step"><span class="dv-eq">F = q²/(4πε₀(2d)²) = kq²/(4d²)</span> — 与镜像电荷相距 2d 的库仑力。</p>
+          </div>
           <p class="note">
             <b>镜像法：</b>接地导体平面上方的点电荷 <b>q</b>，其上半空间的场等效于 <b>q</b> 与导体下方镜像电荷 <b>−q</b> 在全空间叠加的场（仅取上半空间）。<br>
             镜像电荷位于导体平面下方、与 q 关于平面镜像对称；<b>k = 1</b>，距离以 <b>100 px 记为 1 个长度单位</b>，仅影响数值显示。<br>
             导体表面 <b>φ 处处为 0</b>；场线沿 <b>E/|E|</b> 以固定步长 <b>2.5 px</b> 积分，终止于导体表面或画布边界，到达表面时与表面垂直。<br>
-            表面感应电荷取上半空间场在表面处的法向分量：<b>σ = ε₀E·n</b>（n 指向导体外），ε₀ = 1，颜色带中 |σ| 越大颜色越深。<br>
-            电荷受导体平面的吸引力 <b>F = q²/(16πε₀d²)</b>（ε₀ = 1 的相对单位），等效于与镜像电荷 −q 相距 2d 的库仑力，方向指向平面。
+            表面感应电荷取上半空间场在表面处的法向分量：<b>σ = ε₀E·n</b>（n 指向导体外），<b>k = 1，即 4πε₀ = 1</b>，颜色带中 |σ| 越大颜色越深。<br>
+            电荷受导体平面的吸引力 <b>F = q²/(16πε₀d²) = kq²/(4d²)</b>，且全平面感应电荷积分 ∫σ dS = −q；<b>k = 1，即 4πε₀ = 1</b> 的相对单位，等效于与镜像电荷 −q 相距 2d 的库仑力，方向指向平面。
           </p>
         </section>
 
@@ -1432,6 +1692,13 @@
           <div class="formula">q′ = −(R/d)·q　（镜像电荷量）</div>
           <div class="formula">b = R²/d　（镜像距球心，沿球心—q 连线）</div>
           <div class="formula">φ = k·q/r₁ + k·q′/r₂　（k = 1）</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">球面 φ(R) = 0</span> — 接地导体球的边界条件。</p>
+            <p class="dv-step"><span class="dv-eq">取球面近端与远端两点令 φ = 0：q/(d−R) + q′/(R−b) = 0，q/(d+R) + q′/(R+b) = 0</span> — 球面直径两端点电势为零。</p>
+            <p class="dv-step"><span class="dv-eq">联立解得 b = R²/d，q′ = −(R/d)·q</span> — 代回验证球面任意点均满足 r₁/r₂ = d/R（阿波罗尼斯圆），故球面处处 φ = 0。</p>
+            <p class="dv-step"><span class="dv-eq">φ = kq/r₁ + kq′/r₂（仅球外）</span> — 由唯一性定理，球外场等效成立。</p>
+          </div>
           <p class="note">
             <b>接地导体球镜像：</b>半径 <b>R</b> 的接地导体球外、距球心 <b>d</b>（d &gt; R）处的点电荷 <b>q</b>，球外空间等效为 <b>q</b> 与球内镜像电荷 <b>q′ = −(R/d)q</b> 的叠加，q′ 位于球心与 q 的连线上、距球心 <b>R²/d</b>。<br>
             球面 <b>φ 处处为 0</b>，电场线垂直终止于球面；q 越靠近球面（d → R），<b>|q′| → |q|</b>，镜像作用越强。<br>
@@ -1446,7 +1713,7 @@
             <input type="range" class="slider" id="i_corTh" min="0" max="3" step="1" value="2" aria-label="两接地平面夹角 θ" />
             <div class="ticks"><span>45°</span><span>60°</span><span>90°</span><span>180°</span></div>
           </div>
-          <p class="hint">点电荷固定在角平分线上；全部镜像电荷沿同一圆周分布。</p>
+          <p class="hint">点电荷只能沿角平分线拖动；全部镜像电荷沿同一圆周分布。</p>
           <div class="stat"><span>镜像个数 N = 360°/θ − 1</span><b id="i_corNVal">3</b></div>
         </section>
 
@@ -1454,6 +1721,14 @@
           <h2><span>02</span>物理模型</h2>
           <div class="formula">N = 360° / θ − 1</div>
           <div class="formula">θ = 180° / n　⇒　N = 2n − 1</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">单平面：另一侧放 −q</span> — 使平面 φ = 0。</p>
+            <p class="dv-step"><span class="dv-eq">双平面成 θ：依次对两平面镜像</span> — 得到一串镜像电荷。</p>
+            <p class="dv-step"><span class="dv-eq">全部镜像在以角顶为圆心、过 q 的圆周上，极性交替</span> — 圆周被 θ 等分。</p>
+            <p class="dv-step"><span class="dv-eq">N = 360°/θ − 1</span> — 共 360°/θ 个位置，去掉真实电荷 1 个。</p>
+            <p class="dv-step"><span class="dv-eq">仅当 180°/θ = n（即 π/θ）为正整数时镜像有限</span> — 此时共 N = 2n − 1 个镜像电荷。</p>
+          </div>
           <p class="note">
             两接地导体平面构成夹角 <b>θ</b> 的角形区域，点电荷位于<b>角平分线</b>上。所有镜像电荷与真实电荷位于同一以角顶为圆心的圆周上，极性交替。<br>
             <b>θ = 90° 时 N = 3</b>：两个 −q、一个 +q；θ = 60° 时 N = 5；θ = 45° 时 N = 7；θ = 180° 时退化为单个平面镜像，N = 1。<br>
@@ -1513,13 +1788,14 @@
                 <div class="ro-row"><span>透射系数 τ</span><b id="w_incT">0.667</b></div>
                 <div class="ro-row"><span>反射功率 |Γ|²</span><b id="w_incR">0.111</b></div>
                 <div class="ro-row"><span>驻波比 SWR</span><b id="w_incSwr">2.00</b></div>
+                <div class="ro-row"><span>能量守恒 |Γ|² + (η₁/η₂)|τ|²</span><b id="w_incEnCons">—</b></div>
                 <div class="ro-pos" id="w_incNormalNote">反射功率 11.1% · 透射功率 88.9%</div>
               </div>
               <div id="w_incObl" hidden>
                 <div class="ro-row"><span>入射角 θi</span><b id="w_incThi">30.0°</b></div>
                 <div class="ro-row"><span>反射角 θr</span><b id="w_incThr">30.0°</b></div>
-                <div class="ro-row"><span>折射角 θt</span><b id="w_incTht">19.5°</b></div>
-                <div class="ro-row"><span id="w_incCoefName">反射系数 r⊥</span><b class="hi" id="w_incCoef">-0.28</b></div>
+                <div class="ro-row"><span>折射角 θt</span><b id="w_incTht">14.5°</b></div>
+                <div class="ro-row"><span id="w_incCoefName">反射系数 r⊥</span><b class="hi" id="w_incCoef">-0.382</b></div>
                 <div class="ro-pos" id="w_incAux">临界角 θc：—<br>布鲁斯特角 θB：—</div>
               </div>
             </div>
@@ -1543,6 +1819,22 @@
             <span id="w_lgAng" class="iface" hidden><i></i>法线 / 临界角 / 布鲁斯特角</span>
           </div>
         </div>
+        <div class="model-intro" data-intro="wave-wave">
+          <div class="mi-title">新手说明 · 波形演示</div>
+          <p>全空间：均匀无耗介质（相对介电常数 εᵣ、相对磁导率 μᵣ），无自由电荷与传导电流；电场 E 沿 x̂、磁场 B 沿 ŷ，均垂直于传播方向 ẑ。E、B 同相位，以相速 v=c/√(εᵣμᵣ) 沿 +z 传播（时谐场）。</p>
+        </div>
+        <div class="model-intro" data-intro="wave-pol" hidden>
+          <div class="mi-title">新手说明 · 极化演示</div>
+          <p>观察面 z=0，所处空间为均匀无耗介质（εᵣ、μᵣ）；电场有 x、y 两个正交分量，振幅分别为 Ex0、Ey0，相位差为 φ（Ey 相对 Ex 超前 φ）。合成电场矢量端点随时间描绘极化轨迹（直线 / 圆 / 椭圆）。</p>
+        </div>
+        <div class="model-intro" data-intro="wave-inc-normal" hidden>
+          <div class="mi-title">新手说明 · 正入射</div>
+          <p>z<0：媒质 1（相对介电常数 εᵣ₁，μᵣ=1）；z=0：两种媒质分界面；z>0：媒质 2（相对介电常数 εᵣ₂，μᵣ=1）。平面波沿 +z 正入射到分界面，一部分反射回媒质 1（沿 −z），一部分透射入媒质 2（沿 +z）。</p>
+        </div>
+        <div class="model-intro" data-intro="wave-inc-oblique" hidden>
+          <div class="mi-title">新手说明 · 斜入射</div>
+          <p>z<0：媒质 1（εᵣ₁，μᵣ=1）；z=0：媒质分界面（含法线）；z>0：媒质 2（εᵣ₂，μᵣ=1）。平面波以入射角 θi 斜入射，反射角 θr=θi，折射角 θt 由斯涅尔定律确定；电场可垂直或平行于入射面（两种极化）。</p>
+        </div>
       </section>
 
       <aside class="panel">
@@ -1553,7 +1845,7 @@
             <input type="range" class="slider" id="w_f" min="0.5" max="2" step="0.1" value="1" aria-label="频率 f" />
             <div class="ticks"><span>0.5</span><span>1</span><span>2</span></div>
           </div>
-          <div class="ctl">
+          <div class="ctl" id="w_e0Ctl">
             <div class="ctl-head"><span>振幅 E₀</span><b id="w_e0Val">1.00</b></div>
             <input type="range" class="slider" id="w_e0" min="0.5" max="2" step="0.1" value="1" aria-label="振幅 E0" />
             <div class="ticks"><span>0.5</span><span>1</span><span>2</span></div>
@@ -1608,9 +1900,19 @@
           <div class="formula">B = (E₀ / v) cos(ωt − kz) ŷ</div>
           <div class="formula">v = 1/√(με) = c / √(εᵣμᵣ)　（c = 1）</div>
           <div class="formula">λ = v / f　　η = √(μ/ε) = η₀√(μᵣ/εᵣ)</div>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">∇×E = −∂B/∂t，∇×H = ∂D/∂t</span> — 无源区麦克斯韦方程组。</p>
+            <p class="dv-step"><span class="dv-eq">∇²E = με·∂²E/∂t²</span> — 联立得波动方程。</p>
+            <p class="dv-step"><span class="dv-eq">E = E₀cos(ωt−kz)x̂ ⇒ B = (E₀/v)cos(ωt−kz)ŷ</span> — 平面波解，代入 ∇×E 得 B。</p>
+            <p class="dv-step"><span class="dv-eq">v = ω/k = 1/√(με) = c/√(εᵣμᵣ)</span> — 相速由波动方程系数定出。</p>
+            <p class="dv-step"><span class="dv-eq">λ = v/f = 2π/k</span> — 波长定义。</p>
+            <p class="dv-step"><span class="dv-eq">η = E₀/H₀ = √(μ/ε)</span> — 波阻抗，由 E 与 H 振幅比。</p>
+            <p class="dv-step"><span class="dv-eq">S_av = ½Re(E×H*) = E₀²/(2η)</span> — 平均坡印廷矢量。</p>
+          </div>
           <p class="note">
             取 <b>c = 1、η₀ = 1</b> 的相对单位（ε₀ = μ₀ = 1）。平面波沿 <b>+z</b> 传播，电场沿 <b>x̂</b>、磁场沿 <b>ŷ</b>，满足 <b>E ⊥ B ⊥ k</b>，且 E 与 B <b>同相位</b>（波峰始终对齐）。<br>
-            任意时刻同一位置 <b>E / B = v</b>；波阻抗 <b>η = √(μ/ε)</b>，真空中 η = η₀ = 1。εᵣ 或 μᵣ 增大时 v 减小、λ = v/f 随之变短，B 振幅 B₀ = E₀/v 变大。<br>
+            任意时刻同一位置 <b>E / B = v</b>；波阻抗 <b>η = √(μ/ε)</b>，真空中 η = η₀ = 1。εᵣ 或 μᵣ 增大时 v 减小、λ = v/f 随之变短，B 振幅 B₀ = E₀/v 变大。波形高度按 E/B = v 归一化：E₀ 不变时 εᵣ 或 μᵣ 变大，E 波变矮、B 波高度不变，振幅以读数区的 E₀、B₀ 为准。<br>
             画布横轴 z 覆盖 <b>3 个相对长度单位</b>；B 的实际方向垂直于纸面（ŷ），画面用水平箭头示意其与 E 垂直。探针固定在画布 64% 处，读数保留 2 位小数。
           </p>
         </section>
@@ -1635,8 +1937,16 @@
           <p class="note">
             Ex = Ex0·cos(ωt−kz)，Ey = Ey0·cos(ωt−kz+φ)，在 z = 0 平面观察合成矢量端点轨迹。<br>
             <b>φ = 0° 与 180° 都是线极化</b>（电场矢量始终在一条直线上，只是方向相反）。<br>
-            判定依据：<b>迎着传播方向看</b>（观察者位于 +z 一侧、沿 −z 方向看向波源）。φ 为正时旋转方向为右旋，φ 为负（即 180°~360°）时为左旋。
+            判定依据：<b>按右手螺旋定则（大拇指指向 +z 传播方向）</b>。迎着 +z 观察时，逆时针旋转为右旋，顺时针旋转为左旋；故 φ 在 0°~180°（Ey 超前 Ex）时为左旋，φ 在 180°~360°（Ey 滞后 Ex）时为右旋。
           </p>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">Ex = Ex0·cos(ωt−kz)，Ey = Ey0·cos(ωt−kz+φ)</span> — 两正交分量叠加。</p>
+            <p class="dv-step"><span class="dv-eq">φ = 0° 或 180°：Ey = ±(Ey0/Ex0)·Ex</span> — 两分量同相或反相，轨迹为直线，线极化。</p>
+            <p class="dv-step"><span class="dv-eq">Ex0 = Ey0 且 φ = ±90°：Ex² + Ey² = E₀²</span> — 轨迹为圆，圆极化。</p>
+            <p class="dv-step"><span class="dv-eq">其余振幅与相位组合</span> — 轨迹为椭圆，椭圆极化。</p>
+            <p class="dv-step"><span class="dv-eq">右手拇指沿 +z：0° < φ < 180°（Ey 超前）为左旋，180° < φ < 360°（Ey 滞后）为右旋</span> — 旋向判定。</p>
+          </div>
         </section>
 
         <section class="card" id="w_calcCard">
@@ -1659,6 +1969,13 @@
           <div class="stat"><span>Jd / Jc</span><b id="w_ratioVal">—</b></div>
           <div class="stat"><span>结论</span><b id="w_condVal">—</b></div>
           <button class="btn wide ghost" id="w_btnSea" type="button">预置：海水（σ = 4 S/m，εᵣ = 81，f = 1 MHz）</button>
+          <div class="derivation">
+            <div class="dv-title">推导过程</div>
+            <p class="dv-step"><span class="dv-eq">∇×H = Jc + ∂D/∂t</span> — 全电流定律，总电流由传导电流与位移电流组成。</p>
+            <p class="dv-step"><span class="dv-eq">Jc = σE，Jd = ∂D/∂t = jωεE</span> — 时谐场（ω = 2πf）下的传导电流密度与位移电流密度相量。</p>
+            <p class="dv-step"><span class="dv-eq">|Jd| / |Jc| = ωε / σ = 2πf·ε₀εᵣ / σ</span> — 幅值之比（损耗角正切的倒数）。</p>
+            <p class="dv-step"><span class="dv-eq">ωε/σ ≫ 1 为低耗电介质；ωε/σ ≪ 1 为良导体</span> — 媒质电磁特性判据（代码中取 ≥10 判电介质、≤0.1 判良导体）。</p>
+          </div>
         </section>
 
         <section class="card" id="w_incCard" hidden>
@@ -1684,16 +2001,39 @@
               <button class="seg-btn" type="button" id="w_polPara" aria-pressed="false">平行极化</button>
             </div>
           </div>
+          <div class="derivation" id="w_derNormal">
+            <div class="dv-title">推导过程</div>
+            <div class="dv-sub">正入射</div>
+            <p class="dv-step"><span class="dv-eq">E₁ₜ = E₂ₜ，H₁ₜ = H₂ₜ</span> — 分界面切向场连续。</p>
+            <p class="dv-step"><span class="dv-eq">Ei + Er = Et，Hi − Hr = Ht</span> — 入射、反射、透射波振幅关系。</p>
+            <p class="dv-step"><span class="dv-eq">H = E/η ⇒ (Ei − Er)/η₁ = Et/η₂</span> — 代入波阻抗。</p>
+            <p class="dv-step"><span class="dv-eq">Γ = (η₂−η₁)/(η₂+η₁)，τ = 2η₂/(η₂+η₁)</span> — 联立求解反射、透射系数。</p>
+          </div>
+          <div class="derivation" id="w_derOblique" hidden>
+            <div class="dv-title">推导过程</div>
+            <div class="dv-sub">斜入射</div>
+            <p class="dv-step"><span class="dv-eq">k₁sinθi = k₁sinθr = k₂sinθt</span> — 分界面上相位匹配。</p>
+            <p class="dv-step"><span class="dv-eq">θr = θi，sinθt/sinθi = √(εᵣ₁/εᵣ₂)</span> — 斯涅尔定律。</p>
+            <p class="dv-step"><span class="dv-eq">Γ⊥ = (η₂cosθi − η₁cosθt)/(η₂cosθi + η₁cosθt)</span> — 垂直极化菲涅尔系数。</p>
+            <p class="dv-step"><span class="dv-eq">Γ∥ = (η₂cosθt − η₁cosθi)/(η₂cosθt + η₁cosθi)</span> — 平行极化菲涅尔系数。</p>
+            <p class="dv-step"><span class="dv-eq">θc = arcsin√(εᵣ₂/εᵣ₁)</span> — εᵣ₁ &gt; εᵣ₂ 且 sinθt = 1 时的临界角。</p>
+            <p class="dv-step"><span class="dv-eq">θB = arctan√(εᵣ₂/εᵣ₁)</span> — 平行极化 Γ∥ = 0 时的布鲁斯特角。</p>
+          </div>
           <p class="note">
             μᵣ₁ = μᵣ₂ = 1，η = η₀/√εᵣ（取 η₀ = 1）。<b>正入射</b>：Γ = (η₂−η₁)/(η₂+η₁)，τ = 2η₂/(η₂+η₁)，媒质 1 内为入射波与反射波叠加的驻波。<br>
-            <b>斜入射</b>：按斯涅尔定律与菲涅尔公式计算；εᵣ₁ &gt; εᵣ₂ 时存在临界角 θc，平行极化存在布鲁斯特角 θB。
+            <b>斜入射</b>：按斯涅尔定律与菲涅尔公式计算；εᵣ₁ &gt; εᵣ₂ 时存在临界角 θc，平行极化存在布鲁斯特角 θB。（注：平行极化反射系数 Γ∥ 的正负号取决于反射波电场参考方向约定，部分教材定义为 (η₁cosθi − η₂cosθt)/(η₁cosθi + η₂cosθt)，两者仅差负号，不影响 |Γ∥| 与布鲁斯特角 θB。）
           </p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn ghost" type="button" id="w_presetEtaMatch">η₁=η₂（无反射）</button>
+            <button class="btn ghost" type="button" id="w_presetBrewster">布鲁斯特角 θB</button>
+            <button class="btn ghost" type="button" id="w_presetCritical">临界角 θc</button>
+          </div>
         </section>
 
         <details class="exam">
           <summary>考点提示</summary>
           <ul>
-            <li><b>第七章 · 极化判定：</b>φ = 0° 或 180° 为线极化；Ex0 = Ey0 且 φ = ±90° 为圆极化；其余为椭圆极化。旋向迎着传播方向观察判定。</li>
+            <li><b>第七章 · 极化判定：</b>φ = 0° 或 180° 为线极化；Ex0 = Ey0 且 φ = ±90° 为圆极化（Ex0 = Ey0 时，φ = −90° 即 270° 为右旋圆极化，φ = +90° 为左旋圆极化）。其余为椭圆极化。旋向按右手螺旋定则（大拇指指向 +z 传播方向），迎着 +z 观察判定。</li>
             <li><b>第七章 · 正入射：</b>Γ = (η₂−η₁)/(η₂+η₁)，τ = 2η₂/(η₂+η₁)；反射功率占比 |Γ|²，驻波比 (1+|Γ|)/(1−|Γ|)；μᵣ = 1 时 η ∝ 1/√εᵣ。</li>
             <li><b>第七章 · 斜入射：</b>斯涅尔定律 √εᵣ₁·sinθi = √εᵣ₂·sinθt；εᵣ₁ &gt; εᵣ₂ 时临界角 θc = arcsin√(εᵣ₂/εᵣ₁)，θi &gt; θc 发生全反射；平行极化布鲁斯特角 θB = arctan√(εᵣ₂/εᵣ₁)，θi = θB 时反射系数为 0。</li>
             <li><b>第六章 · 坡印廷矢量：</b>平均坡印廷矢量 S<sub>av</sub> = E₀²/(2η)，方向沿传播方向 k。</li>
@@ -2451,6 +2791,8 @@
   const elC = document.getElementById('cap_cVal');
   const elF1 = document.getElementById('cap_formula1');
   const elF2 = document.getElementById('cap_formula2');
+  const elDerTwin = document.getElementById('cap_derTwin');
+  const elDerCoax = document.getElementById('cap_derCoax');
   const elTwinCtl = document.getElementById('capTwinCtl');
   const elCoaxCtl = document.getElementById('capCoaxCtl');
 
@@ -2596,7 +2938,8 @@
 
   function drawTwin(w, h) {
     const cx = w / 2, cy = h / 2;
-    const s = Math.min(w * 0.62, h * 1.7) / state.D;
+    // 比例尺取 D 的最大值 12，D 只改变圆心位置，导线粗细只由 a 决定
+    const s = Math.min(w * 0.62, h * 1.7) / 12;
     const x1 = cx - state.D * s / 2;
     const x2 = cx + state.D * s / 2;
     const ra = Math.max(3.5, state.a * s);
@@ -2627,11 +2970,66 @@
     drawDim(x1, x2, cy + Math.max(ra, 14) + 36, 'D = ' + state.D.toFixed(2));
   }
 
+  /* ---------- 同轴线：导体表面电荷标记 ---------- */
+  function drawCoaxCharges(cx, cy, ra, rb) {
+    const nPlus = Math.max(4, Math.min(12, Math.round(TAU * ra / 22)));
+    const nMinus = Math.max(8, Math.min(24, Math.round(TAU * rb / 36)));
+    const fsP = Math.max(8, Math.min(13, ra * 0.95));
+    const fsM = Math.max(9, Math.min(13, (rb - ra) * 0.5 + 7));
+    const rMinus = rb - Math.min(8, Math.max(1.5, (rb - ra) * 0.3));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // 内导体表面 +
+    ctx.font = '700 ' + fsP.toFixed(1) + 'px ui-monospace, Consolas, monospace';
+    for (let i = 0; i < nPlus; i++) {
+      const ang = i * TAU / nPlus + Math.PI / 8;
+      const x = cx + Math.cos(ang) * ra;
+      const y = cy + Math.sin(ang) * ra;
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(245,248,252,0.95)';
+      ctx.strokeText('+', x, y);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillText('+', x, y);
+    }
+
+    // 外导体内表面 −
+    ctx.font = '700 ' + fsM.toFixed(1) + 'px ui-monospace, Consolas, monospace';
+    for (let i = 0; i < nMinus; i++) {
+      const ang = i * TAU / nMinus + TAU / (2 * nMinus) + 0.13;
+      const x = cx + Math.cos(ang) * rMinus;
+      const y = cy + Math.sin(ang) * rMinus;
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(245,248,252,0.95)';
+      ctx.strokeText('−', x, y);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText('−', x, y);
+    }
+
+    // +λ / −λ 标注
+    ctx.font = '700 11px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(245,248,252,0.96)';
+    ctx.fillStyle = '#b91c1c';
+    ctx.strokeText('+λ', cx, cy - ra - 11);
+    ctx.fillText('+λ', cx, cy - ra - 11);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.strokeText('−λ', cx, cy + rMinus - 12);
+    ctx.fillText('−λ', cx, cy + rMinus - 12);
+
+    ctx.restore();
+  }
+
   /* ---------- 同轴线：截面 + φ(r) 曲线 ---------- */
   function drawCoax(w, h) {
     const cx = w * 0.29, cy = h * 0.52;
-    const rb = Math.min(h * 0.36, w * 0.2);
-    const ra = Math.max(5, rb * state.a / state.b);
+    // 画布允许的最大半径除以 b 的最大值 4.0，得到统一 scale
+    const maxR = Math.min(h * 0.36, w * 0.2);
+    const scale = maxR / 4.0;
+    const rb = state.b * scale;
+    const ra = state.a * scale;
 
     // 外导体
     ctx.save();
@@ -2685,6 +3083,9 @@
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.stroke();
     ctx.restore();
+
+    // 导体表面电荷分布示意
+    drawCoaxCharges(cx, cy, ra, rb);
 
     // 半径标注 a、b
     ctx.save();
@@ -2813,14 +3214,23 @@
 
   /* ---------- 读数与公式 ---------- */
   function renderCapInfo() {
+    if (elDerTwin) elDerTwin.hidden = state.struct !== 'twin';
+    if (elDerCoax) elDerCoax.hidden = state.struct === 'twin';
     if (state.struct === 'twin') {
+      const approxC = twinC();
+      const ratio = state.D / state.a;
+      const preciseC = ratio > 1 ? (Math.PI * state.epsr / Math.acosh(ratio / 2)) : 0;
+      const dRatio = ratio.toFixed(2);
       elReadout.innerHTML =
         '<div class="ro-title">单位长度电容 · 相对单位</div>' +
-        '<div class="ro-row"><span>C = πε/ln(D/a)</span><b class="hi">' + fmt2(twinC()) + '</b></div>' +
+        '<div class="ro-row"><span>C ≈ πε/ln(D/a)</span><b class="hi">' + fmt2(approxC) + '</b></div>' +
+        (ratio < 10
+          ? '<div class="ro-row"><span>精确值 πε/arccosh(D/2a)</span><b>' + fmt2(preciseC) + '</b></div>'
+          : '') +
         '<div class="ro-row"><span>a / D</span><b>' + state.a.toFixed(2) + ' / ' + state.D.toFixed(2) + '</b></div>' +
-        '<div class="ro-row"><span>D / a</span><b>' + (state.D / state.a).toFixed(2) + '</b></div>' +
+        '<div class="ro-row"><span>D / a</span><b>' + dRatio + '</b></div>' +
         '<div class="ro-pos">εᵣ = ' + state.epsr.toFixed(1) + ' · ε₀ = 1' +
-        (state.D / state.a < 10 ? '<br>注意：D/a 较小，D≫a 近似条件不满足，结果仅供参考' : '') +
+        (ratio < 10 ? '<br>注意：D/a 较小，D≫a 近似条件不满足，对比精确值可见差异' : '') +
         '</div>';
       elLegend.innerHTML =
         '<span><i></i>等势线 φ（+λ / −λ 叠加）</span>' +
@@ -2835,7 +3245,10 @@
         '<div class="ro-row"><span>C = 2πε/ln(b/a)</span><b class="hi">' + fmt2(coaxC()) + '</b></div>' +
         '<div class="ro-row"><span>a / b</span><b>' + state.a.toFixed(2) + ' / ' + state.b.toFixed(3) + '</b></div>' +
         '<div class="ro-row"><span>b / a</span><b>' + (state.b / state.a).toFixed(3) + '</b></div>' +
-        '<div class="ro-pos">εᵣ = ' + state.epsr.toFixed(1) + ' · ε₀ = 1</div>';
+        '<div class="ro-pos">εᵣ = ' + state.epsr.toFixed(1) + ' · ε₀ = 1' +
+        (state.aLimited ? '<br><b style="color:#ffd18a;">已限位：需满足内半径 a < 外半径 b</b>' : '') +
+        (state.b / state.a < 1.2 ? '<br><b style="color:#ffd18a;">提示：b/a 接近 1，C 对几何极敏感（分母 ln(b/a) 很小）</b>' : '') +
+        '</div>';
       elLegend.innerHTML =
         '<span><i></i>等势线（同心圆）</span>' +
         '<span class="dline"><i></i>径向电场线示意</span>' +
@@ -2852,11 +3265,16 @@
     state.b = parseFloat(elB.value);
     state.epsr = parseFloat(elEps.value);
 
-    const minB = state.a * 1.05;      // 保证 b > a
-    if (state.b < minB) {
-      state.b = Math.min(parseFloat(elB.max), minB);
-      elB.value = String(state.b);
+    // 按结构分别钳制 a
+    let aLimited = false;
+    if (state.struct === 'coax') {
+      const aMax = Math.min(parseFloat(elA.max), state.b - 0.05);
+      if (state.a > aMax) { state.a = aMax; elA.value = String(state.a); aLimited = true; }
+    } else {
+      const aMax = Math.min(parseFloat(elA.max), state.D / 2 - 0.1);
+      if (state.a > aMax) { state.a = aMax; elA.value = String(state.a); aLimited = true; }
     }
+    state.aLimited = aLimited;
 
     elAVal.textContent = state.a.toFixed(2);
     elDVal.textContent = state.D.toFixed(2);
@@ -2923,6 +3341,25 @@
     window.addEventListener('resize', resizeCap);
   }
 
+  /* ---------- 典型预设按钮 ---------- */
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  var btnBaE = document.getElementById('cap_btnBaE');
+  if (btnBaE) {
+    btnBaE.addEventListener('click', function () {
+      setStruct('coax');
+      // 保护：若 a 过小导致 a·e < b_min，先提升 a 到 0.2
+      const bMin = parseFloat(elB.min);
+      if (state.a * Math.E < bMin) {
+        state.a = 0.2;
+        elA.value = '0.2';
+      }
+      const bTarget = clamp(state.a * Math.E, bMin, parseFloat(elB.max));
+      elB.value = String(bTarget);
+      syncCap();
+      if (window.updateModelIntros) window.updateModelIntros();
+    });
+  }
+
   /* ---------- 启动 ---------- */
   setStruct('twin');
   setMode('charge');
@@ -2942,6 +3379,13 @@
   const ctx = canvas.getContext('2d');
 
   const elReadout = document.getElementById('d_readout');
+  const elRE0 = document.getElementById('d_roE0');
+  const elREd = document.getElementById('d_roEd');
+  const elRD = document.getElementById('d_roD');
+  const elRP = document.getElementById('d_roP');
+  const elRSP = document.getElementById('d_roSP');
+  const elRU = document.getElementById('d_roU');
+  const elRPos = document.getElementById('d_roPos');
   const elSigma = document.getElementById('d_sigma');
   const elEpsr = document.getElementById('d_epsr');
   const elRatio = document.getElementById('d_ratio');
@@ -2949,7 +3393,6 @@
   const elEpsrVal = document.getElementById('d_epsrVal');
   const elRatioVal = document.getElementById('d_ratioVal');
   const elPosVal = document.getElementById('d_posVal');
-  const elRoPos = document.getElementById('d_roPos');
   const elChkBound = document.getElementById('d_chkBound');
   const elChkD = document.getElementById('d_chkD');
   const elChkLabels = document.getElementById('d_chkLabels');
@@ -3326,16 +3769,25 @@
     const v = values();
     const hasMed = state.ratio > 0.004;
     const spTxt = hasMed && v.sp > 0.005 ? ('−' + fmt2(v.sp) + ' / +' + fmt2(v.sp)) : '0.00 / 0.00';
+    const g = geom();
+    const dU = g.d / 100;
+    const tU = g.t / 100;
+    const U = v.E0 * (dU - tU) + v.Ed * tU; // 总电压 = E₀·(d−t) + E·t（相对单位）
 
-    elReadout.innerHTML =
-      '<div class="ro-title">区域读数 · 相对单位</div>' +
-      '<div class="ro-row"><span>空气 E₀</span><b class="hi">' + fmt2(v.E0) + '</b></div>' +
-      '<div class="ro-row"><span>介质 E</span><b class="hi">' + (hasMed ? fmt2(v.Ed) : '—') + '</b></div>' +
-      '<div class="ro-row"><span>D（全程）</span><b>' + fmt2(v.D) + '</b></div>' +
-      '<div class="ro-row"><span>P = σₚ</span><b>' + (hasMed ? fmt2(v.P) : '0.00') + '</b></div>' +
-      '<div class="ro-row"><span>σₚ 上 / 下</span><b>' + spTxt + '</b></div>';
-
-    elRoPos.textContent = 'ε₀ = 1 · 厚度 ' + Math.round(state.ratio * 100) + '% · 拖动介质板可移动';
+    // 保 id 更新：用 textContent 覆盖 innerHTML，保留节点身份
+    if (elRE0) elRE0.textContent = fmt2(v.E0);
+    if (elREd) elREd.textContent = hasMed ? fmt2(v.Ed) : '—';
+    if (elRD) elRD.textContent = fmt2(v.D);
+    if (elRP) elRP.textContent = hasMed ? fmt2(v.P) : '0.00';
+    if (elRSP) elRSP.textContent = spTxt;
+    if (elRU) elRU.textContent = fmt2(U);
+    if (elRPos) {
+      if (hasMed) {
+        elRPos.textContent = 'ε₀ = 1 · 厚度 ' + Math.round(state.ratio * 100) + '% · 拖动介质板可移动';
+      } else {
+        elRPos.textContent = 'ε₀ = 1 · 无介质板 · 拖动滑块插入介质板';
+      }
+    }
 
     const up = (1 - state.ratio) * state.slabPos;
     const down = (1 - state.ratio) * (1 - state.slabPos);
@@ -3724,12 +4176,23 @@
     ctx.restore();
 
     /* 角标 */
-    drawTag(ctx, p.fixedText + ' = ' + fmt2(p.regime === 'U' ? v.U : v.Q), 8, 13, 'left');
-    drawTag(ctx, 'E = ' + fmt2(v.E) + '　D = ' + fmt2(v.D), 8, h - 13, 'left');
+    var hide = hideStatsEnabled();
+    var topTxt = p.fixedText + ' = ' + (hide ? '?' : fmt2(p.regime === 'U' ? v.U : v.Q));
+    var botTxt = hide ? 'E = ?　D = ?' : ('E = ' + fmt2(v.E) + '　D = ' + fmt2(v.D));
+    drawTag(ctx, topTxt, 8, 13, 'left');
+    drawTag(ctx, botTxt, 8, h - 13, 'left');
   }
 
   /* ---------- 读数表 ---------- */
-  function statRows(v) {
+  function statRows(v, hide) {
+    if (hide) {
+      return '<div><span>E</span><b class="hi">?</b></div>' +
+        '<div><span>D</span><b class="hi">?</b></div>' +
+        '<div><span>U</span><b>?</b></div>' +
+        '<div><span>Q</span><b>?</b></div>' +
+        '<div><span>C</span><b>?</b></div>' +
+        '<div><span>W</span><b>?</b></div>';
+    }
     return '<div><span>E</span><b class="hi">' + fmt2(v.E) + '</b></div>' +
       '<div><span>D</span><b class="hi">' + fmt2(v.D) + '</b></div>' +
       '<div><span>U</span><b>' + fmt2(v.U) + '</b></div>' +
@@ -3738,13 +4201,20 @@
       '<div><span>W</span><b>' + fmt2(v.W) + '</b></div>';
   }
 
+  function hideStatsEnabled() {
+    var cb = document.getElementById('d_hideStats');
+    return !!(cb && cb.checked);
+  }
+
   function renderStats() {
     const er = state.epsr;
+    const hide = hideStatsEnabled();
     for (let i = 0; i < panels.length; i++) {
       const p = panels[i];
       if (p.stats) {
-        p.stats.innerHTML = statRows(calc(p.regime, er)) +
+        p.stats.innerHTML = statRows(calc(p.regime, er), hide) +
           '<div class="cmp-unit">相对真空值 · 真空 = 1（W 为储能）' +
+          (hide ? '<br><b style="color:#ffd18a;">已遮挡数值 · 先定性预测再揭晓</b>' : '') +
           (p.regime === 'U' ? '<br>插入介质过程中电源做功，电容储能增加，多余能量来自电源' : '') +
           '</div>';
       }
@@ -3821,6 +4291,20 @@
   });
 
   /* ---------- 启动：默认保持原有“极化与边界”视图 ---------- */
+  /* ---------- 先猜后看开关 ---------- */
+  var elHideStats = document.getElementById('d_hideStats');
+  if (elHideStats) {
+    elHideStats.addEventListener('change', render);
+    // 遮数值时点击画布一键揭晓
+    var cmpUWrap = document.getElementById('d_cmpUWrap');
+    var cmpQWrap = document.getElementById('d_cmpQWrap');
+    function revealOnClick() {
+      if (elHideStats.checked) { elHideStats.checked = false; render(); }
+    }
+    if (cmpUWrap) cmpUWrap.addEventListener('click', revealOnClick);
+    if (cmpQWrap) cmpQWrap.addEventListener('click', revealOnClick);
+  }
+
   setMode('pol');
 })();
 </script>
@@ -3857,6 +4341,8 @@
   const indFormula1 = document.getElementById('m_indFormula1');
   const indFormula2 = document.getElementById('m_indFormula2');
   const indNote = document.getElementById('m_indNote');
+  const indDerTwin = document.getElementById('m_derTwin');
+  const indDerMutual = document.getElementById('m_derMutual');
   const elLA = document.getElementById('m_la');
   const elLAVal = document.getElementById('m_laVal');
   const elLD = document.getElementById('m_lD');
@@ -3933,19 +4419,19 @@
     return { cx: cx, cy: cy, R: R, halfLen: halfLen, x0: cx - halfLen, x1: cx + halfLen };
   }
   function twinGeom() {
-    const s = Math.min(view.w * 0.58 / state.LD, 100);
+    const s = view.w * 0.58 / 6.0;
     return {
       cx: view.w / 2,
       cy: view.h * 0.53,
       s: s,
       x1: view.w / 2 - state.LD * s / 2,
       x2: view.w / 2 + state.LD * s / 2,
-      ra: clamp(state.La * s, 5, 34)
+      ra: Math.max(1.5, state.La * s)
     };
   }
   function mutualGeom() {
     const w = view.w, h = view.h;
-    const wireX = clamp(w * 0.16, 56, 110);
+    const wireX = clamp(w * 0.36, 200, 260);
     const scale = clamp(Math.min(
       (h - 90) / Math.max(state.Ml, 2.4),
       (w - wireX - 32) / Math.max(state.Mw + 2.6, 3.2)
@@ -4637,6 +5123,8 @@
     btnIndMutual.setAttribute('aria-pressed', isTwin ? 'false' : 'true');
     ctlIndTwin.hidden = !isTwin;
     ctlIndMutual.hidden = isTwin;
+    if (indDerTwin) indDerTwin.hidden = !isTwin;
+    if (indDerMutual) indDerMutual.hidden = isTwin;
 
     if (isTwin) {
       indFormula1.innerHTML = 'L = <em>(μ₀/π)</em>·ln(D/a)';
@@ -4883,6 +5371,7 @@
   const elChkMag = document.getElementById('c_chkMag');
   const elChkPower = document.getElementById('c_chkPower');
   const elChkSigma = document.getElementById('c_chkSigma');
+  const elJnCheck = document.getElementById('c_jnCheck');
   const elStageHint = document.getElementById('c_stageHint');
 
   const view = { w: 0, h: 0, dpr: 1 };
@@ -5528,6 +6017,35 @@
     elS1Val.textContent = fmt2(state.sigma1);
     elS2Val.textContent = fmt2(state.sigma2);
     elRatio.textContent = fmt2(state.sigma2 / state.sigma1);
+
+    elJnCheck.textContent = boundaryJnCheck().toExponential(2);
+  }
+
+  // 自检：分界面上法向电流密度连续的相对偏差 max|J₁ₙ/J₂ₙ − 1|
+  function boundaryJnCheck() {
+    if (!view.w) return 0;
+    const midX = view.w / 2;
+    const eps = 0.6;
+    const samples = 20;
+    let maxDev = 0;
+    const yMin = Math.max(40, Math.round(view.h * 0.15));
+    const yMax = Math.min(view.h - 40, Math.round(view.h * 0.85));
+    for (let i = 0; i < samples; i++) {
+      const y = yMin + (yMax - yMin) * i / (samples - 1);
+      // 跳过电极位置
+      let skip = false;
+      for (let k = 0; k < PX.length; k++) {
+        if (Math.abs(PX[k].y - y) < 28) { skip = true; break; }
+      }
+      if (skip) continue;
+      const j1 = currentAt(midX - eps, y);
+      const j2 = currentAt(midX + eps, y);
+      const jn1 = j1.x;    // J₁ₙ 法向分量（x̂ 方向）
+      const jn2 = j2.x;
+      const base = Math.max(1e-9, Math.abs(jn1) + Math.abs(jn2)) / 2;
+      maxDev = Math.max(maxDev, Math.abs(jn1 - jn2) / base);
+    }
+    return maxDev;
   }
 
   function renderReadout(p) {
@@ -5659,6 +6177,9 @@
         let y = p.y - state.drag.offY;
         x = Math.min(view.w - margin, Math.max(margin, x));
         y = Math.min(view.h - margin, Math.max(margin, y));
+        // 禁止电极落在分界线上（避免分界面处 J 不唯一）
+        const midX = view.w / 2;
+        if (Math.abs(x - midX) < 28) x = x < midX ? midX - 28 : midX + 28;
         c.nx = x / view.w;
         c.ny = y / view.h;
         refreshPX();
@@ -5679,6 +6200,7 @@
     if (ev && canvas.hasPointerCapture && canvas.hasPointerCapture(ev.pointerId)) {
       try { canvas.releasePointerCapture(ev.pointerId); } catch (err) {}
     }
+    syncUI();
     requestDraw();
   }
   canvas.addEventListener('pointerup', endDrag);
@@ -6250,8 +6772,8 @@
   const FIELD_STEP = 2.5;    // 场线积分固定步长（px）
   const MAX_STEPS = 2600;    // 单条场线最大积分步数
   const K = 1;               // 公式中的 k = 1
-  const EPS0 = 1;            // ε₀ = 1（相对单位）
-  const SIGMA_REF = 2.0;     // σ 颜色带的深浅参考值
+  const EPS0 = 1 / (4 * Math.PI); // 与 k = 1/(4πε₀) = 1 保持自洽
+  const SIGMA_REF = 0.16;     // σ 颜色带的深浅参考值
   const EQ_LEVELS = [0.22, 0.38, 0.6, 0.9, 1.35, 2.0, 3.0, 4.4];
   const COR_THETAS = [45, 60, 90, 180];        // 角形区域四档夹角（度）
   const RO_IDLE = '<div class="ro-title">悬停读数 · 镜像法</div><div class="ro-empty">将光标移入画布</div>';
@@ -6298,7 +6820,7 @@
     showEquip: false,
     showBand: true,
     sphere: { R: 0.8, d: 1.7, ang: -Math.PI / 4, showImage: true },
-    corner: { ti: 2 },
+    corner: { ti: 2, rho: null },
     hover: null,
     drag: null
   };
@@ -6455,7 +6977,10 @@
     const vx = view.w * 0.5;
     const vy = view.h * 0.52;
     const rhoMax = Math.min(view.h * 0.44, view.w * 0.5 - 14);
-    const rho = Math.max(70, Math.min(rhoMax, Math.max(96, Math.min(view.w, view.h) * 0.3)));
+    const rhoAuto = Math.max(70, Math.min(rhoMax, Math.max(96, Math.min(view.w, view.h) * 0.3)));
+    const rho = state.corner.rho == null
+      ? rhoAuto
+      : Math.max(70, Math.min(Math.max(70, rhoMax), state.corner.rho));
     const q = state.charge.q;
     const images = [];
 
@@ -7467,6 +7992,10 @@
     return Math.hypot(p.x - SPH.qx, p.y - SPH.qy) <= SPH.qr + 9;
   }
 
+  function onCornerCharge(p) {
+    return Math.hypot(p.x - COR.sx, p.y - COR.sy) <= radiusOf(COR.q) + 9;
+  }
+
   canvas.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     const p = toLocal(ev);
@@ -7482,6 +8011,13 @@
       refreshSphere();
       if (onSphereCharge(p)) {
         state.drag = { kind: 'sphere' };
+        try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
+        canvas.style.cursor = 'grabbing';
+      }
+    } else {
+      refreshCorner();
+      if (onCornerCharge(p)) {
+        state.drag = { kind: 'corner' };
         try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
         canvas.style.cursor = 'grabbing';
       }
@@ -7522,7 +8058,16 @@
       }
     } else {
       refreshCorner();
-      canvas.style.cursor = inWedge(p.x, p.y, 0) ? 'crosshair' : 'default';
+      if (state.drag && state.drag.kind === 'corner') {
+        const rhoMax = Math.max(70, Math.min(view.h * 0.44, view.w * 0.5 - 14));
+        state.corner.rho = clamp(COR.vy - p.y, 70, rhoMax);
+        refreshCorner();
+        canvas.style.cursor = 'grabbing';
+      } else {
+        canvas.style.cursor = onCornerCharge(p)
+          ? 'grab'
+          : (inWedge(p.x, p.y, 0) ? 'crosshair' : 'default');
+      }
     }
 
     renderReadout(p);
@@ -7572,7 +8117,7 @@
     elLegendCorner.hidden = m !== 'corner';
     elHint.textContent = m === 'plane'
       ? '拖动电荷移动 · 悬停读取 E / φ / σ'
-      : (m === 'sphere' ? '拖动球外点电荷 · 悬停读取 E / φ' : '悬停读取 E / φ · 电荷固定在角平分线');
+      : (m === 'sphere' ? '拖动球外点电荷 · 悬停读取 E / φ' : '拖动点电荷沿角平分线移动 · 悬停读取 E / φ');
 
     elReadout.innerHTML = RO_IDLE;
     requestDraw();
@@ -7689,6 +8234,7 @@
     fVal: document.getElementById('w_fVal'),
     e0: document.getElementById('w_e0'),
     e0Val: document.getElementById('w_e0Val'),
+    e0Ctl: document.getElementById('w_e0Ctl'),
     eps: document.getElementById('w_eps'),
     epsVal: document.getElementById('w_epsVal'),
     mu: document.getElementById('w_mu'),
@@ -7758,6 +8304,7 @@
     incT: document.getElementById('w_incT'),
     incR: document.getElementById('w_incR'),
     incSwr: document.getElementById('w_incSwr'),
+    incEnCons: document.getElementById('w_incEnCons'),
     incNormalNote: document.getElementById('w_incNormalNote'),
     incThi: document.getElementById('w_incThi'),
     incThr: document.getElementById('w_incThr'),
@@ -7899,20 +8446,31 @@
     const thetaC = n2 < n1 ? Math.asin(clamp(n2 / n1, -1, 1)) : null;
     const thetaB = Math.atan(n2 / n1);
 
+    // 全反射时的反射相位（平行/垂直极化不同）
+    let tirPhasePerp = null, tirPhasePara = null;
+    if (tir && thetaC != null) {
+      const sinThi2 = Math.sin(thiRad) * Math.sin(thiRad);
+      const sinTc2 = (n2 / n1) * (n2 / n1);
+      const sqrtPart = Math.sqrt(Math.max(0, sinThi2 - sinTc2));
+      tirPhasePerp = 2 * Math.atan(sqrtPart / Math.max(1e-12, cti));
+      // 平行极化全反射相位：θi→θc⁺ 时趋于 −π（与实数区 r∥(θc)=−1 连续），θi→90° 时趋于 0
+      tirPhasePara = 2 * Math.atan((n1 * n1 / (n2 * n2)) * sqrtPart / Math.max(1e-12, cti)) - Math.PI;
+    }
+
     return {
       n1: n1, n2: n2, eta1: eta1, eta2: eta2,
       G: G, T: T, R: R, swr: swr,
       thiRad: thiRad, tht: tht, tir: tir,
       perp: perp, para: para,
-      thetaC: thetaC, thetaB: thetaB
+      thetaC: thetaC, thetaB: thetaB,
+      tirPhasePerp: tirPhasePerp, tirPhasePara: tirPhasePara
     };
   }
 
   function deg(rad) { return rad * 180 / Math.PI; }
 
   /* ================= 极化判定 ================= */
-  // 判定依据：迎着传播方向看（观察者位于 +z 侧，沿 −z 看向波源）
-  // φ 为正（0°~180°）→ 右旋；φ 为负（180°~360°）→ 左旋
+  // 判定依据：迎着 +z（纸面向外）观察：φ ∈ (0°,180°) 顺时针为左旋；φ ∈ (180°,360°) 逆时针为右旋。
   function polarizationInfo() {
     const p = ((state.phi % 360) + 360) % 360;
     const rad = p * Math.PI / 180;
@@ -7921,12 +8479,14 @@
     const isLinear = p < 0.5 || Math.abs(p - 180) < 0.5 || p > 359.5;
 
     if (ex0 === 0 && ey0 === 0) return { kind: 'none', label: '无电场', hand: '' };
+    // 单分量为 0（且两者不同时为 0）→ 无论 φ 为多少，必为线极化
+    if (ex0 < 1e-6 || ey0 < 1e-6) return { kind: 'linear', label: '线极化', hand: '' };
     if (isLinear) return { kind: 'linear', label: '线极化', hand: '' };
     if (sameAmp && (Math.abs(p - 90) < 0.5 || Math.abs(p - 270) < 0.5)) {
-      const hand = Math.sin(rad) > 0 ? '右旋' : '左旋';
+      const hand = Math.sin(rad) > 0 ? '左旋' : '右旋';
       return { kind: 'circular', label: '圆极化（' + hand + '）', hand: hand };
     }
-    const hand = Math.sin(rad) > 0 ? '右旋' : '左旋';
+    const hand = Math.sin(rad) > 0 ? '左旋' : '右旋';
     return { kind: 'elliptic', label: '椭圆极化（' + hand + '）', hand: hand };
   }
 
@@ -8310,7 +8870,7 @@
     const yB = h * 0.74;
     const yK = h * 0.52;
     const ampMax = Math.min(h * 0.185, 120);
-    const scale = ampMax / Math.max(state.e0, phys.b0, 1e-6);
+    const scale = ampMax * phys.v / 2;
     const ampE = state.e0 * scale;
     const ampB = phys.b0 * scale;
 
@@ -8705,9 +9265,16 @@
     el.roV.textContent = fmt2(phys.v);
     el.roLam.textContent = fmt2(phys.lam);
     el.roEta.textContent = fmt2(phys.eta);
-    el.roE0.textContent = fmt2(state.e0);
-    el.roB0.textContent = fmt2(phys.b0);
-    el.roSav.textContent = fmt2(state.e0 * state.e0 / (2 * phys.eta));
+
+    // 极化模式下，总振幅按 Ex0 / Ey0 合成；波形演示按 state.e0
+    const isPol = state.mode === 'pol';
+    if (el.e0Ctl) el.e0Ctl.hidden = isPol;
+    const eAmp = isPol ? Math.sqrt(state.ex0 * state.ex0 + state.ey0 * state.ey0) : state.e0;
+    const bAmp = eAmp / phys.v;
+    el.roE0.textContent = fmt2(eAmp);
+    el.roB0.textContent = fmt2(bAmp);
+    el.roSav.textContent = fmt2(eAmp * eAmp / (2 * phys.eta));
+
     el.vStat.textContent = fmt2(phys.v);
 
     const e = EAt(PROBE_Z);
@@ -8749,6 +9316,11 @@
     el.incT.textContent = p.T.toFixed(3);
     el.incR.textContent = p.R.toFixed(3);
     el.incSwr.textContent = isFinite(p.swr) ? p.swr.toFixed(2) : '∞';
+    // 正入射能量守恒：|Γ|² + (η₁/η₂)|τ|²（斜入射时该元素隐藏，不更新）
+    if (!isObl) {
+      const ecVal = p.G * p.G + (p.eta1 / p.eta2) * p.T * p.T;
+      el.incEnCons.textContent = Math.abs(ecVal - 1) < 1e-9 ? '1.0000（✓）' : ecVal.toFixed(5);
+    }
     el.incNormalNote.innerHTML = '反射功率 ' + (p.R * 100).toFixed(1) + '% · 透射功率 ' +
       ((1 - p.R) * 100).toFixed(1) + '%<br>媒质 1 中入射波与反射波叠加成驻波';
 
@@ -8758,9 +9330,13 @@
     el.incTht.textContent = p.tir ? '—（全反射）' : deg(p.tht).toFixed(1) + '°';
     const coef = state.incPol === 'para' ? p.para : p.perp;
     el.incCoefName.textContent = state.incPol === 'para' ? '反射系数 r∥' : '反射系数 r⊥';
-    el.incCoef.innerHTML = p.tir
-      ? 'r = 1.000 <small>模为 1（相位略）</small>'
-      : (Math.abs(coef) < 5e-4 ? 0 : coef).toFixed(3);
+    if (p.tir) {
+      const phaseRad = state.incPol === 'para' ? p.tirPhasePara : p.tirPhasePerp;
+      const phaseDeg = phaseRad != null ? deg(phaseRad).toFixed(1) + '°' : '—';
+      el.incCoef.innerHTML = '|r| = 1.000 <small>相位 δ = ' + phaseDeg + '（倏逝波）</small>';
+    } else {
+      el.incCoef.innerHTML = (Math.abs(coef) < 5e-4 ? 0 : coef).toFixed(3);
+    }
 
     const lines = [];
     if (p.thetaC != null) lines.push('临界角 θc = ' + deg(p.thetaC).toFixed(1) + '°');
@@ -8816,9 +9392,9 @@
     el.incModes.hidden = !isInc;
 
     el.lgE.hidden = !isWave;
-    el.lgB.hidden = !isWave;
+    el.lgB.hidden = !(isWave && state.showB);
     el.lgK.hidden = !isWave;
-    el.lgProbe.hidden = !isWave;
+    el.lgProbe.hidden = !(isWave && state.showProbe);
     el.lgPx.hidden = !isPol;
     el.lgPy.hidden = !isPol;
     el.lgTr.hidden = !isPol;
@@ -8829,6 +9405,18 @@
     if (!isWave) state.hoverZ = null;
     setStageHint();
     syncReadout();
+    resequenceCards();
+  }
+
+  // 重排右侧当前可见 .card h2 span 的序号（01, 02, 03...）
+  function resequenceCards() {
+    const panel = document.querySelector('#sceneWave aside.panel');
+    if (!panel) return;
+    const visibles = panel.querySelectorAll('section.card:not([hidden])');
+    for (let i = 0; i < visibles.length; i++) {
+      const span = visibles[i].querySelector('h2 > span');
+      if (span) span.textContent = String(i + 1).padStart(2, '0');
+    }
   }
 
   function syncIncLegend() {
@@ -8865,6 +9453,10 @@
     el.incNormalBtn.setAttribute('aria-pressed', normal ? 'true' : 'false');
     el.incObliqueBtn.setAttribute('aria-pressed', normal ? 'false' : 'true');
     el.ctlOblique.hidden = normal;
+    const derNormal = document.getElementById('w_derNormal');
+    const derOblique = document.getElementById('w_derOblique');
+    if (derNormal) derNormal.hidden = !normal;
+    if (derOblique) derOblique.hidden = normal;
     syncIncLegend();
     setStageHint();
     syncReadout();
@@ -8919,6 +9511,7 @@
     el.mu.value = String(PRESET.mur);
     el.spd.value = String(PRESET.speed);
     el.chkB.checked = true;
+    if (el.lgB) el.lgB.hidden = false;
     el.chkProbe.checked = true;
 
     setPlaying(true);
@@ -8959,9 +9552,11 @@
 
   el.chkB.addEventListener('change', function () {
     state.showB = el.chkB.checked;
+    if (el.lgB) el.lgB.hidden = !state.showB;
   });
   el.chkProbe.addEventListener('change', function () {
     state.showProbe = el.chkProbe.checked;
+    if (el.lgProbe) el.lgProbe.hidden = !state.showProbe;
     syncReadout();
   });
 
@@ -8988,6 +9583,33 @@
     state.thi = parseFloat(el.thi.value);
     syncIncUI();
     syncReadout();
+  });
+
+  // —— 典型预设按钮 ——
+  document.getElementById('w_presetEtaMatch').addEventListener('click', function () {
+    state.eps1 = 1; state.eps2 = 1;
+    el.eps1.value = '1'; el.eps2.value = '1';
+    setMode('inc'); setIncSub('normal');
+    syncUI(); syncIncUI(); syncReadout();
+    if (window.updateModelIntros) window.updateModelIntros();
+  });
+  document.getElementById('w_presetBrewster').addEventListener('click', function () {
+    state.eps1 = 1; state.eps2 = 4;
+    el.eps1.value = '1'; el.eps2.value = '4';
+    // 赋精确值（不 round），使 r∥ 在 θB 处精确为 0；滑块仍显示四舍五入
+    state.thi = Math.atan(Math.sqrt(state.eps2 / state.eps1)) * 180 / Math.PI;
+    el.thi.value = String(Math.round(state.thi * 10) / 10);
+    setMode('inc'); setIncSub('oblique'); setIncPol('para');
+    syncUI(); syncIncUI(); syncReadout();
+    if (window.updateModelIntros) window.updateModelIntros();
+  });
+  document.getElementById('w_presetCritical').addEventListener('click', function () {
+    state.eps1 = 4; state.eps2 = 1;
+    el.eps1.value = '4'; el.eps2.value = '1';
+    state.thi = 30; el.thi.value = '30';
+    setMode('inc'); setIncSub('oblique'); setIncPol('perp');
+    syncUI(); syncIncUI(); syncReadout();
+    if (window.updateModelIntros) window.updateModelIntros();
   });
 
   el.ex0.addEventListener('input', function () {
@@ -9092,6 +9714,51 @@
 </script>
 
 <script>
+/* ================= 画布浮动面板 ================= */
+(function () {
+  'use strict';
+
+  const contents = document.querySelectorAll('.canvas-wrap > .readout, .canvas-wrap > .legend');
+  Array.prototype.forEach.call(contents, function (content, index) {
+    const isReadout = content.classList.contains('readout');
+    const name = isReadout ? '读数' : '图例';
+    const wrapper = document.createElement('div');
+    const tab = document.createElement('span');
+    const toggle = document.createElement('button');
+
+    wrapper.className = 'canvas-panel canvas-panel--' + (isReadout ? 'readout' : 'legend');
+    content.parentNode.insertBefore(wrapper, content);
+    wrapper.appendChild(content);
+
+    if (!content.id) content.id = 'canvas-panel-content-' + (index + 1);
+    tab.className = 'canvas-panel__tab';
+    tab.textContent = name;
+    tab.setAttribute('aria-hidden', 'true');
+
+    toggle.className = 'panel-toggle';
+    toggle.type = 'button';
+    toggle.textContent = '−';
+    toggle.title = '收起' + name + '面板';
+    toggle.setAttribute('aria-label', '收起' + name + '面板');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-controls', content.id);
+
+    wrapper.appendChild(tab);
+    wrapper.appendChild(toggle);
+
+    toggle.addEventListener('click', function () {
+      const collapsed = wrapper.classList.toggle('is-collapsed');
+      const action = collapsed ? '展开' : '收起';
+      toggle.textContent = collapsed ? '+' : '−';
+      toggle.title = action + name + '面板';
+      toggle.setAttribute('aria-label', action + name + '面板');
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  });
+})();
+</script>
+
+<script>
 /* ================= 场景库切换 ================= */
 (function () {
   'use strict';
@@ -9151,8 +9818,31 @@
     if (sub) sub.textContent = META[name].sub;
     document.title = META[name].title;
 
+    // 手机端：切换场景时，将 .canvas-panel--legend 默认折叠并同步 aria
+    if (window.innerWidth <= 620) {
+      const panels = sections[nameToIdx(name)] ? sections[nameToIdx(name)].querySelectorAll('.canvas-panel--legend') : [];
+      for (let i = 0; i < panels.length; i++) {
+        const p = panels[i];
+        p.classList.add('is-collapsed');
+        const toggle = p.querySelector('.panel-toggle');
+        if (toggle) {
+          toggle.textContent = '+';
+          toggle.title = '展开图例面板';
+          toggle.setAttribute('aria-label', '展开图例面板');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      }
+    }
+
     // 让刚显示出来的画布重新测量尺寸
     window.dispatchEvent(new Event('resize'));
+  }
+
+  function nameToIdx(name) {
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].getAttribute('data-scene') === name) return i;
+    }
+    return -1;
   }
 
   for (let i = 0; i < buttons.length; i++) {
@@ -9167,46 +9857,126 @@
 </script>
 
 <script>
-/* ================= 画布浮动面板 ================= */
+/* ================= 模型新手说明：随场景 / 子模式切换显隐 ================= */
 (function () {
   'use strict';
 
-  const contents = document.querySelectorAll('.canvas-wrap > .readout, .canvas-wrap > .legend');
-  Array.prototype.forEach.call(contents, function (content, index) {
-    const isReadout = content.classList.contains('readout');
-    const name = isReadout ? '读数' : '图例';
-    const wrapper = document.createElement('div');
-    const tab = document.createElement('span');
-    const toggle = document.createElement('button');
+  function currentIntroKey() {
+    const scene = document.querySelector('section.workspace:not([hidden])');
+    if (!scene) return null;
+    const name = scene.getAttribute('data-scene');
+    const on = function (sel) { return scene.querySelector(sel); };
 
-    wrapper.className = 'canvas-panel canvas-panel--' + (isReadout ? 'readout' : 'legend');
-    content.parentNode.insertBefore(wrapper, content);
-    wrapper.appendChild(content);
+    if (name === 'field') {
+      const f = on('#fModes .seg-btn.is-on');
+      if (f && f.getAttribute('data-fmode') === 'cap') {
+        const cs = on('#capStruct .seg-btn.is-on');
+        return (cs && cs.getAttribute('data-cstruct') === 'coax') ? 'field-cap-coax' : 'field-cap-twin';
+      }
+      return 'field-charge';
+    }
+    if (name === 'dielectric') {
+      const d = on('#dModes .seg-btn.is-on');
+      return (d && d.getAttribute('data-dmode') === 'cmp') ? 'dielectric-cmp' : 'dielectric-pol';
+    }
+    if (name === 'conduction') {
+      const c = on('#c_modes .seg-btn.is-on');
+      return (c && c.getAttribute('data-cmode') === 'coax') ? 'conduction-coax' : 'conduction-field';
+    }
+    if (name === 'magnetic') {
+      if (on('#m_modeStraight.is-on')) return 'mag-straight';
+      if (on('#m_modeSolenoid.is-on')) return 'mag-solenoid';
+      if (on('#m_modeInductance.is-on')) {
+        return on('#m_indTwin.is-on') ? 'mag-ind-twin' : 'mag-ind-mutual';
+      }
+      return null;
+    }
+    if (name === 'image') {
+      const i = on('#iModes .seg-btn.is-on');
+      return i ? 'image-' + i.getAttribute('data-imode') : null;
+    }
+    if (name === 'wave') {
+      if (on('#w_modeWave.is-on')) return 'wave-wave';
+      if (on('#w_modePol.is-on')) return 'wave-pol';
+      if (on('#w_modeInc.is-on')) {
+        return on('#w_incNormalBtn.is-on') ? 'wave-inc-normal' : 'wave-inc-oblique';
+      }
+      return null;
+    }
+    return null;
+  }
 
-    if (!content.id) content.id = 'canvas-panel-content-' + (index + 1);
-    tab.className = 'canvas-panel__tab';
-    tab.textContent = name;
-    tab.setAttribute('aria-hidden', 'true');
+  function updateIntros() {
+    const key = currentIntroKey();
+    const scenes = document.querySelectorAll('section.workspace');
+    for (let s = 0; s < scenes.length; s++) {
+      const intros = scenes[s].querySelectorAll('.model-intro');
+      for (let j = 0; j < intros.length; j++) {
+        intros[j].hidden = (intros[j].getAttribute('data-intro') !== key);
+      }
+    }
+  }
 
-    toggle.className = 'panel-toggle';
-    toggle.type = 'button';
-    toggle.textContent = '−';
-    toggle.title = '收起' + name + '面板';
-    toggle.setAttribute('aria-label', '收起' + name + '面板');
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-controls', content.id);
+  // 暴露到全局，供各场景 activate() / setMode() 等直接调用
+  window.updateModelIntros = updateIntros;
 
-    wrapper.appendChild(tab);
-    wrapper.appendChild(toggle);
+  // 点击场景或子模式按钮后，等现有逻辑更新完 is-on / hidden 再刷新介绍
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.scene, .seg')) {
+      setTimeout(updateIntros, 0);
+    }
+  });
 
-    toggle.addEventListener('click', function () {
-      const collapsed = wrapper.classList.toggle('is-collapsed');
-      const action = collapsed ? '展开' : '收起';
-      toggle.textContent = collapsed ? '+' : '−';
-      toggle.title = action + name + '面板';
-      toggle.setAttribute('aria-label', action + name + '面板');
-      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-    });
+  updateIntros();
+})();
+</script>
+
+<script>
+/* ================= 推导过程：点击标题展开 / 收起（默认展开 + 键盘访问） ================= */
+(function () {
+  'use strict';
+
+  // 为所有 .derivation 的 .dv-title 初始化键盘属性和提示
+  var derivs = document.querySelectorAll('.derivation');
+  for (var i = 0; i < derivs.length; i++) {
+    var title = derivs[i].querySelector('.dv-title');
+    if (!title) continue;
+    title.setAttribute('role', 'button');
+    title.setAttribute('tabindex', '0');
+    title.setAttribute('aria-expanded', 'true');
+    // 插入提示文字 span
+    var tip = document.createElement('span');
+    tip.className = 'dv-tip';
+    tip.textContent = ' 点击收起';
+    title.appendChild(tip);
+  }
+
+  function toggleDerivation(box) {
+    if (!box) return;
+    var title = box.querySelector('.dv-title');
+    var collapsed = box.classList.toggle('is-collapsed');
+    if (title) {
+      title.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      var tip = title.querySelector('.dv-tip');
+      if (tip) tip.textContent = collapsed ? ' 点击展开' : ' 点击收起';
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var title = e.target.closest ? e.target.closest('.dv-title') : null;
+    if (!title) return;
+    toggleDerivation(title.closest('.derivation'));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var title = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('dv-title')
+      ? document.activeElement
+      : null;
+    if (!title) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleDerivation(title.closest('.derivation'));
+    }
   });
 })();
 </script>
