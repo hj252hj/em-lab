@@ -281,11 +281,58 @@
   #w_readout .ro-pos { min-width: 100%; white-space: nowrap; }
   #w_readout #w_incCoef small { display: block; font-size: 9px; line-height: 1.3; }
   #w_readout #w_incAux { white-space: normal; }
-  #w_roInc { display: none; }
+  #sceneWave .stage-head { flex-wrap: wrap; row-gap: 6px; }
+  #sceneWave .stage-head > .seg { max-width: 100%; flex-wrap: wrap; border-radius: 18px; }
+  #w_wrap.is-linear { height: clamp(420px, 56vh, 560px); }
+  #w_wrap.is-disp { height: clamp(604px, 69vh, 680px); }
+  #w_wrap.is-linear .canvas-panel, #w_wrap.is-disp .canvas-panel { display: none; }
+  #w_linFormula .formula, #w_dispFormula .formula { white-space: normal; line-height: 1.65; font-size: 11px; }
+  #w_dispFormula .fraction { display: inline-grid; vertical-align: middle; text-align: center; }
+  #w_dispFormula .fraction span:first-child { border-bottom: 1px solid currentColor; }
+  #w_dispNote { margin-top: 12px; color: #7ff3e0; }
+  #w_dispNote.warn { color: #ffd18a; }
+  #w_dispCtrl .ticks { position: relative; }
+  #w_dispRes { position: absolute; transform: translateX(-50%); color: #ffd18a; }
+  #w_linFormula .formula span { white-space: nowrap; }
+  #w_linMalus .lin-result { display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+  #w_linAxis {
+    position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%;
+    background: #102738; border: 1px solid #40637b;
+  }
+  #w_linAxis::before, #w_linAxis::after {
+    content: ""; position: absolute; left: 3px; right: 3px; top: 50%;
+    border-top: 2px dashed #93a8c2; margin-top: -1px;
+  }
+  #w_linAxis::after { border-top: 2px solid #5eead4; transform: rotate(var(--angle)); }
+  #w_linMalus .lin-ratio { flex: 1; font-size: 11px; color: #a9bdd6; }
+  #w_linRatio { display: block; color: #7ff3e0; font: 600 17px/1.7 ui-monospace, Consolas, monospace; }
+  #w_linMeter { height: 5px; background: #294157; border-radius: 3px; overflow: hidden; }
+  #w_linMeter i { display: block; height: 100%; background: #2dd4bf; }
+  #w_roInc, #w_ro245 { display: none; }
   #w_readout.is-inc > .ro-title,
   #w_readout.is-inc > .ro-row,
-  #w_readout.is-inc > .ro-pos { display: none; }
+  #w_readout.is-inc > .ro-pos,
+  #w_readout.is-245 > .ro-title,
+  #w_readout.is-245 > .ro-row,
+  #w_readout.is-245 > .ro-pos { display: none; }
   #w_readout.is-inc > #w_roInc { display: block; }
+  #w_readout.is-245 > #w_ro245 { display: block; }
+  #w_readout #w_mwNote { white-space: normal; }
+  /* 微波模式的读数和图例独占一列，窄屏移到画布下方。 */
+  #w_wrap.is-245 {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    height: auto; padding: 8px; gap: 8px; align-items: start;
+  }
+  #w_wrap.is-245 #w_cv {
+    position: relative; grid-column: 2; grid-row: 1 / 3;
+    min-width: 0; height: clamp(350px, 52vh, 600px);
+  }
+  #w_wrap.is-245 .canvas-panel { position: relative; inset: auto; max-width: 100%; }
+  #w_wrap.is-245 .canvas-panel--legend { align-self: end; }
+  @media (max-width: 1240px) {
+    #w_wrap.is-245 { display: flex; flex-wrap: wrap; justify-content: center; }
+    #w_wrap.is-245 .canvas-panel--legend { align-self: start; }
+  }
   .seg.full { display: flex; width: 100%; margin-top: 12px; }
   .seg.full .seg-btn { flex: 1; text-align: center; }
   .legend .twave i { border-top-color: #0d9488; border-top-width: 2.4px; }
@@ -294,6 +341,38 @@
   .legend .rayi i { border-top-color: #d92d20; border-top-width: 2.4px; }
   .legend .rayr i { border-top-color: #b45309; border-top-width: 2.4px; }
   .legend .rayt i { border-top-color: #0d9488; border-top-width: 2.4px; }
+  .legend .svec i { border-top-color: #059669; border-top-width: 2.6px; }
+  .legend .mwplate i { height: 7px; border: 1px solid #475569; border-radius: 3px; background: rgba(148, 163, 184, .28); }
+  .legend .mwanti i { height: 9px; width: 9px; border: 0; border-radius: 50%; margin-right: 12px; margin-left: 5px; background: #ea580c; }
+  .legend .mwnode i { height: 9px; width: 9px; border: 2px solid #475569; border-radius: 50%; margin-right: 12px; margin-left: 5px; background: #fff; }
+  .mw-badge {
+    display: inline-block; margin-left: 5px; padding: 1px 6px;
+    font-size: 9.5px; font-weight: 600; border-radius: 999px;
+    color: #7ff3e0; background: rgba(13, 148, 136, .22);
+    border: 1px solid rgba(45, 212, 191, .35); vertical-align: 1px;
+  }
+  /* 滑块中心的有效行程扣去两端各半个滑块宽度。 */
+  #w_mwF + .ticks { position: relative; }
+  #w_mwF + .ticks span:nth-child(2) {
+    position: absolute; left: calc(7.5px + (100% - 15px) * (2.45 - 0.5) / (6 - 0.5));
+    transform: translateX(-50%); white-space: nowrap;
+  }
+  .mw-fitem { margin-bottom: 9px; }
+  .mw-fitem .formula { margin-bottom: 4px; }
+  .mw-fdesc { margin: 0; font-size: 11.5px; line-height: 1.55; color: #9fb3c8; padding-left: 2px; }
+  .mw-anchor {
+    margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+    background: rgba(234, 88, 12, .08);
+    border: 1px solid rgba(251, 146, 60, .28);
+    font-size: 11.5px; line-height: 1.65; color: #cbd5e1;
+  }
+  .mw-anchor b { color: #fdba74; font-weight: 600; }
+  .mw-anchor + .mw-anchor {
+    margin-top: 8px;
+    background: rgba(14, 165, 233, .08);
+    border-color: rgba(56, 189, 248, .28);
+  }
+  .mw-anchor + .mw-anchor b { color: #7dd3fc; }
 
   .legend {
     display: flex; flex-direction: column; gap: 3px;
@@ -404,6 +483,19 @@
 
   @media (max-width: 620px) {
     .seg-btn { padding: 4px 9px; font-size: 11px; }
+  }
+  @media (max-width: 1100px) {
+    #sceneWave .stage-head > .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    #sceneWave .stage-head .seg-btn { padding-inline: 6px; }
+  }
+  @media (max-width: 560px) {
+    #sceneWave .stage-head > .seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #w_wrap.is-disp { height: 634px; }
+    #w_wrap.is-linear { height: 660px; }
+  }
+  @media (max-width: 390px) {
+    #sceneWave .stage-head .seg-btn { padding-inline: 5px; }
+    #w_modeLin span { display: none; }
   }
 
   /* ---------- 右侧控制面板 ---------- */
@@ -1759,6 +1851,9 @@
             <button class="seg-btn is-on" type="button" id="w_modeWave" aria-pressed="true">波形演示</button>
             <button class="seg-btn" type="button" id="w_modePol" aria-pressed="false">极化演示</button>
             <button class="seg-btn" type="button" id="w_modeInc" aria-pressed="false">入射</button>
+            <button class="seg-btn" type="button" id="w_mode245" aria-pressed="false">2.45 GHz 平面波</button>
+            <button class="seg-btn" type="button" id="w_modeLin" aria-pressed="false" aria-label="线性极化波（合成与分解）">线性极化波<span>（合成与分解）</span></button>
+            <button class="seg-btn" type="button" id="w_modeDisp" aria-pressed="false">正常色散与反常色散</button>
           </div>
         </div>
         <div class="stage-modes" id="w_incModes" hidden>
@@ -1799,6 +1894,16 @@
                 <div class="ro-pos" id="w_incAux">临界角 θc：—<br>布鲁斯特角 θB：—</div>
               </div>
             </div>
+            <div id="w_ro245">
+              <div class="ro-title" id="w_mwRoTitle">2.45 GHz 平面波 · 空气（SI 单位）</div>
+              <div class="ro-row"><span>频率 f</span><b class="hi" id="w_mwRoF">2.45 GHz</b></div>
+              <div class="ro-row"><span>波长 λ</span><b class="hi" id="w_mwRoLam">12.24 cm</b></div>
+              <div class="ro-row"><span>半波长 λ/2</span><b id="w_mwRoHalf">6.12 cm</b></div>
+              <div class="ro-row"><span>相位常数 β</span><b id="w_mwRoK">51.35 rad/m</b></div>
+              <div class="ro-row"><span>本征波阻抗 |η|</span><b id="w_mwRoEta">376.7 Ω</b></div>
+              <div class="ro-row"><span>功率穿透深度 d<sub>p</sub></span><b id="w_mwRoDp">∞（无耗）</b></div>
+              <div class="ro-pos" id="w_mwNote">ISM 共用频段（微波炉 / WiFi） · εᵣ' = 1.0 · λ/λ₀ = 1.00×</div>
+            </div>
           </div>
           <div class="legend">
             <span id="w_lgE" class="ewave"><i></i>电场 E（竖直，∥ x̂）</span>
@@ -1817,6 +1922,13 @@
             <span id="w_lgRayR" class="rayr" hidden><i></i>反射波矢 k<sub>r</sub></span>
             <span id="w_lgRayT" class="rayt" hidden><i></i>折射波矢 k<sub>t</sub></span>
             <span id="w_lgAng" class="iface" hidden><i></i>法线 / 临界角 / 布鲁斯特角</span>
+            <span id="w_lgMwE" class="ewave" hidden><i></i>电场矢量 E（∥ x̂）</span>
+            <span id="w_lgMwH" class="bwave" hidden><i></i>磁场 H（⊙ 出纸面 +ŷ，⊗ 入纸面 −ŷ）</span>
+            <span id="w_lgMwS" class="svec" hidden><i></i>时间平均坡印廷矢量 ⟨S⟩ = ⟨E × H⟩</span>
+            <span id="w_lgMwEnv" class="env" hidden><i></i>衰减包络 / 合成场包络</span>
+            <span id="w_lgMwAnti" class="mwanti" hidden><i></i>波腹（热点，间距 λ/2）</span>
+            <span id="w_lgMwNode" class="mwnode" hidden><i></i>波节（冷点，E ≡ 0）</span>
+            <span id="w_lgMwPlate" class="mwplate" hidden><i></i>⌀26 cm 典型微波炉餐盘对照</span>
           </div>
         </div>
         <div class="model-intro" data-intro="wave-wave">
@@ -1827,6 +1939,18 @@
           <div class="mi-title">新手说明 · 极化演示</div>
           <p>观察面 z=0，所处空间为均匀无耗介质（εᵣ、μᵣ）；电场有 x、y 两个正交分量，振幅分别为 Ex0、Ey0，相位差为 φ（Ey 相对 Ex 超前 φ）。合成电场矢量端点随时间描绘极化轨迹（直线 / 圆 / 椭圆）。</p>
         </div>
+        <div class="model-intro" data-intro="wave-linear" hidden>
+          <div class="mi-title">新手说明 · 线性极化波（合成与分解）</div>
+          <p>设两分量振幅相等且非零，从 <b>φ = 0°</b> 开始缓慢增大相位差。电场端点先沿直线往复，再沿椭圆运动，到 <b>90°</b> 时画出圆。调至 <b>180°</b>，两分量反相，轨迹再次成为直线。</p>
+          <p>合成电场 <span class="mi-sym">E = Eₓ x̂ + Eᵧ ŷ</span> 的端点轨迹取自 <b>z = 0</b>。三个波形图显示同一时刻一个波长内的分量和模长，圆点对应 z = 0。矢量表示方向，模长 <span class="mi-sym">|E| = √(Eₓ² + Eᵧ²)</span> 始终非负。</p>
+        </div>
+        <div class="model-intro" data-intro="wave-disp" hidden>
+          <div class="mi-title">新手说明 · 正常色散与反常色散</div>
+          <p><b>沿频率轴从左往右读。</b> 蓝线 n 上升时，dn/dω &gt; 0，相速 c/n 下降，属于正常色散。共振附近蓝线下坡的区间是反常色散。橙线 κ 越大，同频波沿途衰减越快。固定电场振幅时，吸收功率 A 在 ω₀ 达峰，κ 的峰可略有偏移。吸收带按 A ≥ ½ 标出。</p>
+          <p><b>用预置参数扫频。</b> 把 ω/Ω 从 0.80 调到 0.94，再到 1.00。观察蓝色载波在绿色包络内移动，群速先超过 c，再变为负值。窄带预测图横跨 10 个当前真空波长，载波与包络同步慢放。群折射率接近零时，群速读数对频率极敏感。</p>
+          <p><b>为什么不能超光速传信？</b> 高斯脉冲在峰值到达前已有微弱的场。各频率经历不同的衰减和相移，重新叠加后可提前形成峰值。负群速对应负群延迟，信息仍向前传。即使相速或群速超过 c，携带新信息的突变前沿也不会超过 c，因果律成立。</p>
+          <p>强吸收时，一阶群速预测可能失效。最下图把同一高斯脉冲的频谱分别在真空和介质中传播，忽略界面反射。横轴是相对真空峰的时间，向右更晚。两条包络各按自身峰值归一，峰值比保留实际衰减。观察传播距离 z 增大时，介质中的峰如何变形。</p>
+        </div>
         <div class="model-intro" data-intro="wave-inc-normal" hidden>
           <div class="mi-title">新手说明 · 正入射</div>
           <p>z<0：媒质 1（相对介电常数 εᵣ₁，μᵣ=1）；z=0：两种媒质分界面；z>0：媒质 2（相对介电常数 εᵣ₂，μᵣ=1）。平面波沿 +z 正入射到分界面，一部分反射回媒质 1（沿 −z），一部分透射入媒质 2（沿 +z）。</p>
@@ -1835,10 +1959,15 @@
           <div class="mi-title">新手说明 · 斜入射</div>
           <p>z<0：媒质 1（εᵣ₁，μᵣ=1）；z=0：媒质分界面（含法线）；z>0：媒质 2（εᵣ₂，μᵣ=1）。平面波以入射角 θi 斜入射，反射角 θr=θi，折射角 θt 由斯涅尔定律确定；电场可垂直或平行于入射面（两种极化）。</p>
         </div>
+        <div class="model-intro" data-intro="wave-245" hidden>
+          <div class="mi-title">新手说明 · 2.45 GHz 平面波（微波炉 / WiFi）</div>
+          <p>滑杆标出 2.400–2.500 GHz 和 5.725–5.875 GHz 两个 ISM 频段。微波炉与 2.4 GHz WiFi 共用前一个频段，其中心频率为 2.45 GHz。</p>
+          <p>横轴为 <b>0–30 cm</b>，底部用 <b>⌀26 cm 餐盘</b>对照波长。2.45 GHz 在空气中对应 <span class="mi-sym">λ ≈ 12.24 cm</span>。开启驻波模式，理想金属壁反射使相邻电场波腹相距 <span class="mi-sym">λ/2 ≈ 6.12 cm</span>。切换到食物或水，波长缩短，反射波沿途衰减。除金属壁外，入射场与反射场无法完全抵消，图中只标出合成场包络。</p>
+        </div>
       </section>
 
       <aside class="panel">
-        <section class="card">
+        <section class="card" id="w_srcCard">
           <h2><span>01</span>波源参数</h2>
           <div class="ctl">
             <div class="ctl-head"><span>频率 f</span><b id="w_fVal">1.00</b></div>
@@ -1852,7 +1981,7 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card" id="w_medCard">
           <h2><span>02</span>媒质参数</h2>
           <div class="ctl">
             <div class="ctl-head"><span>相对介电常数 εᵣ</span><b id="w_epsVal">1.00</b></div>
@@ -1867,7 +1996,7 @@
           <div class="stat"><span>相速 v / c</span><b id="w_vStat">1.00</b></div>
         </section>
 
-        <section class="card">
+        <section class="card" id="w_animCard">
           <h2><span>03</span>动画与探针</h2>
           <div class="ctl">
             <div class="ctl-head"><span>动画速度</span><b id="w_spdVal">1.0×</b></div>
@@ -1894,7 +2023,7 @@
           </label>
         </section>
 
-        <section class="card span2">
+        <section class="card span2" id="w_modelCard">
           <h2><span>04</span>物理模型</h2>
           <div class="formula">E = E₀ cos(ωt − kz) x̂</div>
           <div class="formula">B = (E₀ / v) cos(ωt − kz) ŷ</div>
@@ -2027,6 +2156,217 @@
             <button class="btn ghost" type="button" id="w_presetEtaMatch">η₁=η₂（无反射）</button>
             <button class="btn ghost" type="button" id="w_presetBrewster">布鲁斯特角 θB</button>
             <button class="btn ghost" type="button" id="w_presetCritical">临界角 θc</button>
+          </div>
+        </section>
+
+        <section class="card lin-card" id="w_linCtrl" hidden>
+          <h2><span>01</span>合成与分解 · 相对振幅</h2>
+          <div class="ctl">
+            <label class="ctl-head" for="w_linEx">x 分量振幅 Ex<b id="w_linExVal">1.00</b></label>
+            <input type="range" class="slider" id="w_linEx" min="0" max="2" step="0.05" value="1" />
+            <div class="ticks"><span>0</span><span>1</span><span>2</span></div>
+          </div>
+          <div class="ctl">
+            <label class="ctl-head" for="w_linEy">y 分量振幅 Ey<b id="w_linEyVal">1.00</b></label>
+            <input type="range" class="slider thick" id="w_linEy" min="0" max="2" step="0.05" value="1" />
+            <div class="ticks"><span>0</span><span>1</span><span>2</span></div>
+          </div>
+          <div class="ctl">
+            <label class="ctl-head" for="w_linPhi">相位差 φ（y 相对 x）<b id="w_linPhiVal">0°</b></label>
+            <input type="range" class="slider epsr" id="w_linPhi" min="0" max="360" step="1" value="0" />
+            <div class="ticks"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
+          </div>
+          <div class="stat"><span>端点轨迹</span><b id="w_linType">线极化</b></div>
+          <div class="grid2" style="margin-top:10px">
+            <button class="btn dir" id="w_linPlay" type="button" aria-pressed="true">⏸ 暂停</button>
+            <button class="btn ghost" id="w_linReset" type="button">↺ 恢复预置</button>
+          </div>
+        </section>
+
+        <section class="card lin-card" id="w_linMalus" hidden>
+          <h2><span>02</span>偏振片透射 · 马吕斯定律</h2>
+          <p class="mw-fdesc">本实验单独使用水平线偏振入射光（虚线）。转动透光轴（实线），观察透射强度随夹角 θ 的变化。</p>
+          <div class="ctl">
+            <label class="ctl-head" for="w_linTheta">偏振片夹角 θ<b id="w_linThetaVal">45°</b></label>
+            <input type="range" class="slider" id="w_linTheta" min="0" max="180" step="1" value="45" />
+            <div class="ticks"><span>0°</span><span>45°</span><span>90°</span><span>135°</span><span>180°</span></div>
+          </div>
+          <div class="lin-result">
+            <div id="w_linAxis" aria-hidden="true"></div>
+            <div class="lin-ratio">透射强度比 I / I₀ = cos²θ
+              <output id="w_linRatio" for="w_linTheta">0.5000</output>
+              <div id="w_linMeter" aria-hidden="true"><i></i></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card span2 lin-card" id="w_linFormula" hidden>
+          <h2><span>03</span>核心公式</h2>
+          <div class="mw-fitem">
+            <div class="formula"><span>E(z,t)=x̂Ex cos(ωt−kz)</span> <span>+ ŷEy cos(ωt−kz+φ)</span></div>
+            <p class="mw-fdesc">Ex、Ey 是振幅，φ 是 y 相对 x 的相位差。</p>
+          </div>
+          <div class="formula">I = I₀ cos²θ</div>
+          <p class="mw-fdesc">θ 为入射线偏振方向与透光轴的夹角。</p>
+        </section>
+
+        <section class="card disp-card" id="w_dispCtrl" hidden>
+          <h2><span>01</span>洛伦兹模型 · 扫频</h2>
+          <div class="ctl">
+            <label class="ctl-head" for="w_dispW">角频率 ω / Ω<b id="w_dispWVal"></b></label>
+            <input type="range" class="slider" id="w_dispW" min="0.05" max="2" step="0.005" value="0.8" />
+            <div class="ticks"><span>0.05</span><span id="w_dispRes">ω₀</span><span>2.00</span></div>
+          </div>
+          <div class="ctl">
+            <label class="ctl-head" for="w_dispW0">共振频率 ω₀ / Ω<b id="w_dispW0Val"></b></label>
+            <input type="range" class="slider thick" id="w_dispW0" min="0.75" max="1.25" step="0.01" value="1" />
+            <div class="ticks"><span>0.75</span><span>1.00</span><span>1.25</span></div>
+          </div>
+          <div class="ctl">
+            <label class="ctl-head" for="w_dispGamma">阻尼系数 γ / Ω<b id="w_dispGammaVal"></b></label>
+            <input type="range" class="slider epsr" id="w_dispGamma" min="0.1" max="0.4" step="0.01" value="0.2" />
+            <div class="ticks"><span>0.10</span><span>0.25</span><span>0.40</span></div>
+          </div>
+          <p class="mw-fdesc">Ω 是固定的角频率单位。ε∞ = 1，εs = 1.25，μᵣ = 1。</p>
+          <div class="grid2" style="margin-top:10px">
+            <button class="btn dir" id="w_dispPlay" type="button" aria-pressed="true">⏸ 暂停</button>
+            <button class="btn ghost" id="w_dispReset" type="button">↺ 恢复预置</button>
+          </div>
+        </section>
+
+        <section class="card disp-card" id="w_dispStats" hidden>
+          <h2><span>02</span>当前频率 · <strong id="w_dispType"></strong></h2>
+          <div class="stat"><span>折射率 n</span><b id="w_dispN"></b></div>
+          <div class="stat"><span>消光系数 κ</span><b id="w_dispKappa"></b></div>
+          <div class="stat"><span>归一化吸收功率 A</span><b id="w_dispA"></b></div>
+          <div class="stat"><span>斜率 Ω dn/dω</span><b id="w_dispSlope"></b></div>
+          <div class="stat"><span>群折射率 n<sub>g</sub></span><b id="w_dispNg"></b></div>
+          <div class="stat"><span>相速 v<sub>p</sub></span><b id="w_dispVp"></b></div>
+          <div class="stat"><span>群速 v<sub>g</sub></span><b id="w_dispVg"></b></div>
+          <p class="mw-fdesc" id="w_dispNote" role="status"></p>
+        </section>
+
+        <section class="card span2 disp-card" id="w_dispFormula" hidden>
+          <h2><span>03</span>核心公式 · 取 <b>e<sup>jωt</sup></b></h2>
+          <div class="mw-fitem">
+            <div class="formula">ε(ω) = ε∞ + <span class="fraction"><span>(εs − ε∞)ω₀²</span><span>ω₀² − ω² + jγω</span></span></div>
+            <p class="mw-fdesc">ω₀ 决定共振位置，γ 控制吸收带宽。</p>
+          </div>
+          <div class="mw-fitem">
+            <div class="formula">n − jκ = √ε(ω)　 k = nω/c</div>
+            <p class="mw-fdesc">k 是实相位常数，场幅按 exp(−κωz/c) 衰减。</p>
+          </div>
+          <div class="mw-fitem">
+            <div class="formula">A = (γω)² / [(ω₀² − ω²)² + (γω)²]</div>
+            <p class="mw-fdesc">固定场强时，A 为 ω[−Im ε] 与其峰值之比。</p>
+          </div>
+          <div class="mw-fitem">
+            <div class="formula">v<sub>p</sub> = ω/k = c/n</div>
+            <p class="mw-fdesc">相速描述载波等相位点的移动。</p>
+          </div>
+          <div class="formula">v<sub>g</sub> = dω/dk = c/(n + ω·dn/dω)</div>
+          <p class="mw-fdesc">弱失真时，群速近似等于包络峰的速度。</p>
+        </section>
+
+        <section class="card" id="w_mwCtrlCard" hidden>
+          <h2><span>01</span>2.45 GHz 参数与介质</h2>
+          <div class="ctl">
+            <div class="ctl-head">
+              <span>频率 f <span class="mw-badge" id="w_mwBadge">微波炉 / WiFi</span></span>
+              <b id="w_mwFVal">2.45 GHz</b>
+            </div>
+            <input type="range" class="slider" id="w_mwF" min="0.5" max="6" step="0.05" value="2.45" aria-label="微波频率 f (GHz)" />
+            <div class="ticks"><span>0.5 GHz</span><span>2.45 (ISM)</span><span>6.0 GHz</span></div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head"><span>传播介质</span><b id="w_mwMedName">空气（无耗）</b></div>
+            <div class="seg full" role="group" aria-label="2.45 GHz 传播介质" style="margin-top:6px;">
+              <button class="seg-btn is-on" type="button" id="w_mwMedAir" aria-pressed="true">空气</button>
+              <button class="seg-btn" type="button" id="w_mwMedFood" aria-pressed="false">食物</button>
+              <button class="seg-btn" type="button" id="w_mwMedWater" aria-pressed="false">水</button>
+            </div>
+          </div>
+
+          <div class="stat"><span>介电参数 εᵣ' / tanδ</span><b id="w_mwMedParam">1.00 / 0.00</b></div>
+          <div class="stat"><span>波长缩放 λ / λ₀</span><b id="w_mwLamRatio">1.00×</b></div>
+          <div class="stat"><span>功率穿透深度 d<sub>p</sub>（场深 δ<sub>E</sub>）</span><b id="w_mwDpStat">∞（无耗）</b></div>
+          <p class="mw-fdesc">扫频时固定 εᵣ′ 和 tanδ，忽略频散。水取 20°C、2.45 GHz 参考值，食物采用含水食品示例参数。</p>
+
+          <div style="margin-top:8px;">
+            <label class="switch">
+              <span>
+                <b>驻波模式（入射 + 反射）</b>
+                <small>无耗时标波节和波腹，有耗时显示合成场包络</small>
+              </span>
+              <input type="checkbox" id="w_mwStanding" />
+              <span class="sw"></span>
+            </label>
+            <label class="switch">
+              <span>
+                <b>显示 H 矢量与时间平均能流 ⟨S⟩</b>
+                <small>磁场 H 垂直纸面，⊙ 向外，⊗ 向内</small>
+              </span>
+              <input type="checkbox" id="w_mwShowH" checked />
+              <span class="sw"></span>
+            </label>
+            <label class="switch">
+              <span>
+                <b>波长标尺与餐盘对照</b>
+                <small>底部展示实时波长 λ 与 ⌀26 cm 微波炉餐盘</small>
+              </span>
+              <input type="checkbox" id="w_mwShowPlate" checked />
+              <span class="sw"></span>
+            </label>
+          </div>
+
+          <div class="ctl" style="margin-top:8px;">
+            <div class="ctl-head"><span>动画速度</span><b id="w_mwSpdVal">1.0×</b></div>
+            <input type="range" class="slider" id="w_mwSpd" min="0.2" max="2" step="0.1" value="1" aria-label="2.45 GHz 动画速度" />
+            <div class="ticks"><span>0.2×</span><span>1×</span><span>2×</span></div>
+          </div>
+
+          <div class="grid2" style="margin-top:10px;">
+            <button class="btn dir" id="w_mwPlay" type="button" aria-pressed="true">⏸ 暂停</button>
+            <button class="btn ghost" id="w_mwReset" type="button">↺ 2.45 GHz 预置</button>
+          </div>
+        </section>
+
+        <section class="card span2" id="w_mwFormulaCard" hidden>
+          <h2><span>02</span>核心公式与物理锚点</h2>
+
+          <div class="mw-fitem">
+            <div class="formula">λ = c / f　<em>（介质中 λ ≈ c / (f√εᵣ)）</em></div>
+            <p class="mw-fdesc">波长等于相速除以频率；进入水或食物等高介电常数介质时，波长按 √εᵣ 显著缩短。</p>
+          </div>
+
+          <div class="mw-fitem">
+            <div class="formula">k = ω√(με)　<em>（无耗介质中 k = β = 2π / λ）</em></div>
+            <p class="mw-fdesc">有耗介质中由复传播常数 γ = α + jβ 求相位常数 β，波长 λ = 2π / β。</p>
+          </div>
+
+          <div class="mw-fitem">
+            <div class="formula">η = √(μ/ε)　<em>（空气 η₀ ≈ 377 Ω）</em></div>
+            <p class="mw-fdesc">有耗介质取复介电常数 ε。本征波阻抗的模 |η| 等于单向行波的振幅比 E₀/H₀。驻波合成场的 E/H 随位置和时间变化。</p>
+          </div>
+
+          <div class="mw-anchor">
+            <b>为什么微波炉需要转盘？</b><br>
+            2.45 GHz 在空气中的波长 <b>λ ≈ 12.24 cm</b>。在一维无耗驻波模型中，相邻波腹相距 <b>λ/2 ≈ 6.1 cm</b>，波节处电场恒为零。盘上橙斑示意电场波腹的位置。实际加热分布还取决于炉腔模式和食物性质，转盘有助于改善均匀性。
+          </div>
+
+          <div class="mw-anchor">
+            <b>为什么大块含水食物常“外热内冷”？</b><br>
+            20°C 液态水在 2.45 GHz 下的 εᵣ′ = 78.68，εᵣ″ = 10.61，tanδ ≈ 0.135。波长缩短至 <b>1.38 cm</b>，行波功率穿透深度 <b>d<sub>p</sub> ≈ 1.63 cm</b>，场强 1/e 深度 δ<sub>E</sub> ≈ 3.26 cm。微波在表层吸收较多，内部升温还依赖热传导。<br>
+            水参数来源为 <a href="https://pubs.rsc.org/en/content/articlepdf/2016/cp/c5cp05426e#page=6" target="_blank" rel="noopener" style="color:inherit">PCCP 论文表 3（DOI 10.1039/C5CP05426E）</a>。
+          </div>
+
+          <div class="derivation">
+            <div class="dv-title">有耗介质复传播常数与穿透深度</div>
+            <p class="dv-step"><span class="dv-eq">γ = α + jβ = jω√[μ₀ε₀(εᵣ' − jεᵣ'')]</span> — 复介电常数 εᵣ'' = εᵣ'·tanδ 引入空间衰减。</p>
+            <p class="dv-step"><span class="dv-eq">α = k₀√[(εᵣ'/2)(√(1+tan²δ) − 1)]</span> — 衰减常数，场强按 e<sup>−αz</sup> 指数衰减。</p>
+            <p class="dv-step"><span class="dv-eq">β = k₀√[(εᵣ'/2)(√(1+tan²δ) + 1)]</span> — 相位常数，介质波长 λ = 2π/β。</p>
+            <p class="dv-step"><span class="dv-eq">d<sub>p</sub> = 1/(2α)，δ<sub>E</sub> = 1/α</span> — 功率密度 S ∝ |E|² 衰减至 1/e 的深度为 d<sub>p</sub>，场强衰减至 1/e 的深度为 δ<sub>E</sub>。</p>
           </div>
         </section>
 
@@ -8224,6 +8564,19 @@
   const PROBE_Z = 2.0;         // 探针固定相对位置 → 画布 2/3 处
   const PRESET = { f: 1, e0: 1, epsr: 1, mur: 1, speed: 1 };
 
+  // 2.45 GHz SI 国际单位常数与典型介质参数（μr = 1）
+  const C_SI = 299792458;                           // 真空光速 (m/s)
+  const MU0_SI = 4e-7 * Math.PI;                    // 真空磁导率 (H/m)
+  const ETA0_SI = MU0_SI * C_SI;                    // 真空波阻抗 ≈ 376.730 Ω
+  const MW_SPAN_CM = 30;                            // 横轴真实物理跨度 30 cm
+  const MW_PLATE_CM = 26;                           // 典型微波炉餐盘直径 26 cm
+  const MW_PAD = 24;                                // 波形区左右留白 (px)
+  const MW_MEDIA = {
+    air:   { name: '空气', tag: '空气（无耗）', epsr: 1.0,  tand: 0.0,  bg: 'rgba(245,248,252,0)',   accent: '#0284c7' },
+    food:  { name: '食物', tag: '食物（含水食品）', epsr: 25.0, tand: 0.20, bg: 'rgba(245,158,11,0.06)', accent: '#b45309' },
+    water: { name: '水',   tag: '水（20°C 液态水）', epsr: 78.68, tand: 10.61 / 78.68, bg: 'rgba(14,165,233,0.075)', accent: '#0369a1' }
+  };
+
   const canvas = document.getElementById('w_cv');
   const wrap = document.getElementById('w_wrap');
   if (!canvas || !wrap) return;
@@ -8256,6 +8609,27 @@
     vStat: document.getElementById('w_vStat'),
     modeWave: document.getElementById('w_modeWave'),
     modePol: document.getElementById('w_modePol'),
+    modeLin: document.getElementById('w_modeLin'),
+    linCards: document.querySelectorAll('#sceneWave .lin-card'),
+    linEx: document.getElementById('w_linEx'),
+    linEy: document.getElementById('w_linEy'),
+    linPhi: document.getElementById('w_linPhi'),
+    linTheta: document.getElementById('w_linTheta'),
+    linType: document.getElementById('w_linType'),
+    linAxis: document.getElementById('w_linAxis'),
+    linRatio: document.getElementById('w_linRatio'),
+    linMeter: document.querySelector('#w_linMeter i'),
+    linPlay: document.getElementById('w_linPlay'),
+    linReset: document.getElementById('w_linReset'),
+    modeDisp: document.getElementById('w_modeDisp'),
+    dispCards: document.querySelectorAll('#sceneWave .disp-card'),
+    dispW: document.getElementById('w_dispW'),
+    dispW0: document.getElementById('w_dispW0'),
+    dispGamma: document.getElementById('w_dispGamma'),
+    dispVp: document.getElementById('w_dispVp'),
+    dispVg: document.getElementById('w_dispVg'),
+    dispPlay: document.getElementById('w_dispPlay'),
+    dispReset: document.getElementById('w_dispReset'),
     polCard: document.getElementById('w_polCard'),
     ex0: document.getElementById('w_ex0'),
     ex0Val: document.getElementById('w_ex0Val'),
@@ -8320,7 +8694,48 @@
     lgRayI: document.getElementById('w_lgRayI'),
     lgRayR: document.getElementById('w_lgRayR'),
     lgRayT: document.getElementById('w_lgRayT'),
-    lgAng: document.getElementById('w_lgAng')
+    lgAng: document.getElementById('w_lgAng'),
+    // 2.45 GHz 子模式元素
+    mode245: document.getElementById('w_mode245'),
+    srcCard: document.getElementById('w_srcCard'),
+    medCard: document.getElementById('w_medCard'),
+    animCard: document.getElementById('w_animCard'),
+    modelCard: document.getElementById('w_modelCard'),
+    calcCard: document.getElementById('w_calcCard'),
+    mwCtrlCard: document.getElementById('w_mwCtrlCard'),
+    mwFormulaCard: document.getElementById('w_mwFormulaCard'),
+    mwF: document.getElementById('w_mwF'),
+    mwFVal: document.getElementById('w_mwFVal'),
+    mwBadge: document.getElementById('w_mwBadge'),
+    mwMedName: document.getElementById('w_mwMedName'),
+    mwMedAir: document.getElementById('w_mwMedAir'),
+    mwMedFood: document.getElementById('w_mwMedFood'),
+    mwMedWater: document.getElementById('w_mwMedWater'),
+    mwMedParam: document.getElementById('w_mwMedParam'),
+    mwLamRatio: document.getElementById('w_mwLamRatio'),
+    mwDpStat: document.getElementById('w_mwDpStat'),
+    mwStanding: document.getElementById('w_mwStanding'),
+    mwShowH: document.getElementById('w_mwShowH'),
+    mwShowPlate: document.getElementById('w_mwShowPlate'),
+    mwSpd: document.getElementById('w_mwSpd'),
+    mwSpdVal: document.getElementById('w_mwSpdVal'),
+    mwPlay: document.getElementById('w_mwPlay'),
+    mwReset: document.getElementById('w_mwReset'),
+    mwRoTitle: document.getElementById('w_mwRoTitle'),
+    mwRoF: document.getElementById('w_mwRoF'),
+    mwRoLam: document.getElementById('w_mwRoLam'),
+    mwRoHalf: document.getElementById('w_mwRoHalf'),
+    mwRoK: document.getElementById('w_mwRoK'),
+    mwRoEta: document.getElementById('w_mwRoEta'),
+    mwRoDp: document.getElementById('w_mwRoDp'),
+    mwNote: document.getElementById('w_mwNote'),
+    lgMwE: document.getElementById('w_lgMwE'),
+    lgMwH: document.getElementById('w_lgMwH'),
+    lgMwS: document.getElementById('w_lgMwS'),
+    lgMwEnv: document.getElementById('w_lgMwEnv'),
+    lgMwAnti: document.getElementById('w_lgMwAnti'),
+    lgMwNode: document.getElementById('w_lgMwNode'),
+    lgMwPlate: document.getElementById('w_lgMwPlate')
   };
 
   const view = { w: 0, h: 0, dpr: 1 };
@@ -8346,7 +8761,14 @@
     incPol: 'perp',         // 斜入射极化：perp 垂直 / para 平行
     eps1: 1,
     eps2: 4,
-    thi: 30
+    thi: 30,
+    // 2.45 GHz 平面波子模式状态
+    mwF: 2.45,              // 频率 (GHz)，默认 2.45 GHz
+    mwMed: 'air',           // 介质：air / food / water
+    mwStanding: false,      // 驻波模式开关（金属炉腔反射叠加）
+    mwShowH: true,          // 显示 H 矢量与坡印廷 S
+    mwShowPlate: true,      // 显示波长标尺与 ⌀26 cm 餐盘对照
+    mwHoverCm: null         // 悬停物理位置 (cm)
   };
 
   // 物理量缓存：v、λ、k、η、B₀、ω
@@ -8469,12 +8891,56 @@
 
   function deg(rad) { return rad * 180 / Math.PI; }
 
+  /* ================= 2.45 GHz 真实 SI 物理计算 ================= */
+  function mw245Physics() {
+    const fHz = state.mwF * 1e9;
+    const omega = TAU * fHz;
+    const k0 = omega / C_SI;
+    const lam0 = C_SI / fHz;
+    const med = MW_MEDIA[state.mwMed] || MW_MEDIA.air;
+    const er = med.epsr;
+    const td = med.tand;
+    const sq = Math.sqrt(1 + td * td);
+
+    // 复传播常数 γ = α + jβ = jω√[μ₀ε₀(εr' − jεr'')]
+    const alpha = td > 0 ? k0 * Math.sqrt(0.5 * er * (sq - 1)) : 0;
+    const beta = k0 * Math.sqrt(0.5 * er * (sq + 1));
+    const lam = TAU / beta;
+    const lamCm = lam * 100;
+    const halfLamCm = lamCm * 0.5;
+    const etaMag = ETA0_SI / Math.sqrt(er * sq);
+    const etaPhase = 0.5 * Math.atan(td);
+    const dpCm = alpha > 1e-12 ? (100 / (2 * alpha)) : Infinity;   // 功率穿透深度 1/(2α)
+    const deCm = alpha > 1e-12 ? (100 / alpha) : Infinity;         // 场强 1/e 深度 1/α
+    const vp = omega / beta;
+    // ITU RR 5.150：本滑杆可取到的两个全球 ISM 频段。
+    const isISM = (state.mwF >= 2.4 && state.mwF <= 2.5) ||
+      (state.mwF >= 5.725 && state.mwF <= 5.875);
+
+    return {
+      fHz: fHz, omega: omega, k0: k0, lam0Cm: lam0 * 100,
+      med: med, er: er, td: td,
+      alpha: alpha, beta: beta,
+      lam: lam, lamCm: lamCm, halfLamCm: halfLamCm,
+      lamRatio: lam / lam0,
+      etaMag: etaMag, etaPhase: etaPhase,
+      dpCm: dpCm, deCm: deCm, vp: vp, isISM: isISM,
+      idealStanding: state.mwStanding && alpha === 0
+    };
+  }
+
+  function fmtCm(cm) {
+    if (!isFinite(cm)) return '∞';
+    if (cm >= 100) return cm.toFixed(1) + ' cm';
+    if (cm >= 10) return cm.toFixed(2) + ' cm';
+    return cm.toFixed(2) + ' cm';
+  }
+
   /* ================= 极化判定 ================= */
   // 判定依据：迎着 +z（纸面向外）观察：φ ∈ (0°,180°) 顺时针为左旋；φ ∈ (180°,360°) 逆时针为右旋。
-  function polarizationInfo() {
-    const p = ((state.phi % 360) + 360) % 360;
+  function polarizationInfo({ ex0, ey0, phi } = state) {
+    const p = ((phi % 360) + 360) % 360;
     const rad = p * Math.PI / 180;
-    const ex0 = state.ex0, ey0 = state.ey0;
     const sameAmp = Math.abs(ex0 - ey0) < 0.001 && ex0 > 1e-9;
     const isLinear = p < 0.5 || Math.abs(p - 180) < 0.5 || p > 359.5;
 
@@ -8858,8 +9324,11 @@
     ctx.fillRect(0, 0, w, h);
     drawDotGrid(w, h);
 
+    if (state.mode === 'linear') return drawLinear(w, h);
+    if (state.mode === 'disp') return drawDispersion(w, h);
     if (state.mode === 'pol') drawPolarization(w, h);
     else if (state.mode === 'inc') drawIncidence(w, h);
+    else if (state.mode === 'mw245') drawMw245(w, h);
     else drawWave(w, h);
 
     syncReadout();
@@ -8993,6 +9462,377 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(51,65,85,0.68)';
     ctx.fillText('z = 0 平面 · 迎着 +z 传播方向观察（z 垂直纸面向外）', cx, h - 16);
+    ctx.restore();
+  }
+
+  function line(x1, y1, x2, y2, color, width = 1) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  /* ================= 线性极化波：合成与分解 ================= */
+  function syncLinear() {
+    for (const input of linInputs) {
+      const angle = input === el.linPhi || input === el.linTheta;
+      document.getElementById(input.id + 'Val').textContent = angle ? input.value + '°' : input.valueAsNumber.toFixed(2);
+    }
+    const pol = polarizationInfo({
+      ex0: el.linEx.valueAsNumber, ey0: el.linEy.valueAsNumber, phi: el.linPhi.valueAsNumber
+    });
+    el.linType.textContent = pol.label;
+
+    // 独立的线偏振入射光，θ 相对其偏振方向测量。
+    const theta = el.linTheta.valueAsNumber;
+    const ratio = theta === 90 ? 0 : Math.cos(theta * Math.PI / 180) ** 2;
+    el.linAxis.style.setProperty('--angle', -theta + 'deg');
+    el.linRatio.value = ratio.toFixed(4);
+    el.linMeter.style.width = (100 * ratio) + '%';
+  }
+
+  function drawLinear(w, h) {
+    const ex0 = el.linEx.valueAsNumber, ey0 = el.linEy.valueAsNumber;
+    const phi = el.linPhi.valueAsNumber * Math.PI / 180;
+    const phase = TAU * (state.t / 3 % 1); // 1× 时每 3 秒演示一个周期
+    const points = [];
+    for (let i = 0; i <= 180; i++) {
+      const u = i / 180; // z / λ
+      const x = ex0 * Math.cos(phase - TAU * u);
+      const y = ey0 * Math.cos(phase - TAU * u + phi);
+      points.push({ u, x, y, mag: Math.hypot(x, y) });
+    }
+    const cur = points[0];
+    const red = '#c43227', blue = '#1d4ed8', teal = '#007f73', ink = '#334155';
+    const grid = '#cbd5e1';
+    const narrow = window.matchMedia('(max-width: 560px)').matches;
+    const left = narrow ? w : Math.round(w * 0.39);
+    const top = narrow ? 222 : Math.round(h * 0.60);
+    const bottom = narrow ? 402 : top;
+    const font = '600 11px ui-monospace, Consolas, monospace';
+
+    function vector(x1, y1, x2, y2, color) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 1) return;
+      line(x1, y1, x2, y2, color, 2.4);
+      arrowHead(x2, y2, Math.atan2(y2 - y1, x2 - x1), Math.min(8, len), color);
+    }
+    function curve(px, py, color) {
+      ctx.beginPath();
+      ctx.moveTo(px(cur), py(cur));
+      for (const p of points) ctx.lineTo(px(p), py(p));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    const cx = left / 2, cy = top / 2 + 11;
+    const r = Math.min(cx - 23, top / 2 - 33), scale = r / Math.sqrt(8);
+    const x0 = narrow ? 0 : left, y0 = narrow ? top : 0;
+    const sw = w - x0, sh = bottom - y0;
+    const unit = Math.min((sh - 68) / 5.6, (sw - 60) / 8);
+    if (r <= 0 || unit <= 0) return;
+
+    // 横截面等比例，满量程为两个分量同时取最大值时的模长。
+    ctx.save();
+    ctx.lineJoin = 'round';
+    const tx = p => cx + p.x * scale, ty = p => cy - p.y * scale;
+    label('端点轨迹 · ' + el.linType.textContent, cx, 19, ink, font, 'center');
+    label('外圈 |E| = 2√2', cx, top - 11, ink, font, 'center');
+    for (const radius of [scale, 2 * scale, r]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, TAU);
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    line(cx - r, cy, cx + r, cy, '#94a3b8');
+    line(cx, cy - r, cx, cy + r, '#94a3b8');
+    label('x', cx + r + 10, cy, red, font, 'center');
+    label('y', cx, cy - r - 10, blue, font, 'center');
+    curve(tx, ty, '#54b9ab');
+    ctx.setLineDash([3, 3]);
+    line(tx(cur), cy, tx(cur), ty(cur), blue);
+    line(cx, ty(cur), tx(cur), ty(cur), red);
+    ctx.setLineDash([]);
+    vector(cx, cy, tx(cur), cy, red);
+    vector(cx, cy, cx, ty(cur), blue);
+    vector(cx, cy, tx(cur), ty(cur), teal);
+    marker(tx(cur), ty(cur), teal);
+
+    // 右手系斜投影：x 向右，y 向上，z 向左下方出纸面。
+    if (narrow) line(12, top, w - 12, top, grid);
+    else line(left, 14, left, top - 14, grid);
+    label('合成电场 E(z,t) · 沿 +z 向左下方出纸面', x0 + sw / 2, y0 + 19, ink, font, 'center');
+    const dx = 4 * unit, dy = 1.6 * unit;
+    const start = x0 + (sw + dx) / 2 + 6, sy = y0 + (sh - dy) / 2 + 8;
+    const axisX = u => start - dx * u, axisY = u => sy + dy * u;
+    const sx = p => axisX(p.u) + unit * p.x, vy = p => axisY(p.u) - unit * p.y;
+    const tip = 1 + (2 * unit + 14) / dx;
+    line(start, sy, axisX(tip), axisY(tip), '#64748b');
+    arrowHead(axisX(tip), axisY(tip), Math.atan2(dy, -dx), 6, ink);
+    label('+z', axisX(tip) - 5, axisY(tip), ink, font);
+    line(start, sy, start + 2 * unit, sy, red);
+    line(start, sy, start, sy - 2 * unit, blue);
+    label('x', start + 2 * unit + 10, sy, red, font, 'left');
+    label('y', start, sy - 2 * unit - 11, blue, font, 'center');
+    // 两端截面上的虚线轨迹帮助辨认螺旋的纵深。
+    ctx.setLineDash([3, 4]);
+    for (const u of [0, 1]) {
+      curve(p => axisX(u) + unit * p.x, p => axisY(u) - unit * p.y, grid);
+    }
+    ctx.setLineDash([]);
+    for (let i = 0; i < points.length; i += 6) {
+      const p = points[i];
+      line(axisX(p.u), axisY(p.u), sx(p), vy(p), 'rgba(13,148,136,0.42)', 1.3);
+    }
+    curve(sx, vy, teal);
+    vector(start, sy, sx(cur), vy(cur), teal);
+    marker(sx(cur), vy(cur), teal);
+    label('z = 0', start, bottom - 12, ink, font, 'center');
+    label('λ', axisX(1), bottom - 12, ink, font, 'center');
+
+    // 同一空间区间内的有符号分量与非负模长。
+    line(12, bottom, w - 12, bottom, grid);
+    const cw = narrow ? w : w / 3, ch = narrow ? (h - bottom) / 3 : h - bottom;
+    function plot(i, key, title, color) {
+      const x = narrow ? 0 : i * cw, y = bottom + (narrow ? i * ch : 0);
+      const a = x + 18, b = x + cw - 18;
+      const base = key === 'mag' ? y + ch - 22 : y + ch / 2 + 3;
+      const dy = (ch - 54) / (key === 'mag' ? Math.sqrt(8) : 4);
+      if (i > 0 && !narrow) line(x, y + 12, x, h - 12, grid);
+      label(title, a, y + 15, color, font, 'left');
+      label(fmt2(cur[key]), b, y + 15, color, font);
+      for (let j = 0; j <= 4; j++) {
+        const tick = a + (b - a) * j / 4;
+        line(tick, y + 28, tick, y + ch - 20, grid);
+      }
+      line(a, base, b, base, '#94a3b8');
+      curve(p => a + p.u * (b - a), p => base - dy * p[key], color);
+      marker(a, base - dy * cur[key], color);
+      label('0', a, y + ch - 10, ink, font, 'center');
+      label('λ/2', (a + b) / 2, y + ch - 10, ink, font, 'center');
+      label('λ', b, y + ch - 10, ink, font, 'center');
+    }
+    plot(0, 'x', 'x 分量 Eₓ', red);
+    plot(1, 'y', 'y 分量 Eᵧ', blue);
+    plot(2, 'mag', '合成模长 |E|', teal);
+    ctx.restore();
+  }
+
+  /* ================= 正常色散与反常色散 ================= */
+  // 频率均除以固定的 Ω，速度均除以 c。取 e^(jωt)，被动介质 √ε = n − jκ。
+  function lorentz(w, w0, gamma) {
+    const a = w0 * w0 - w * w, b = gamma * w, d = a * a + b * b;
+    const f = 0.25 * w0 * w0; // (εs − ε∞)ω₀²
+    const re = 1 + f * a / d, loss = f * b / d;
+    const modulus = Math.hypot(re, loss);
+    const n = Math.sqrt((modulus + re) / 2), kappa = loss / (2 * n);
+    // dε/dw = f(2w − jγ)/(a + jb)²，再取 d√ε/dw 的实部。
+    const u = f * (a * a - b * b) / (d * d), v = f * 2 * a * b / (d * d);
+    const slope = (n * (2 * w * u - gamma * v) + kappa * (2 * w * v + gamma * u)) / (2 * modulus);
+    return { n, kappa, slope, absorption: b * b / d };
+  }
+
+  const dispInputs = [el.dispW, el.dispW0, el.dispGamma];
+  let dispersion;
+  function syncDispersion() {
+    const [w, w0, gamma] = dispInputs.map(input => input.valueAsNumber);
+    const p = lorentz(w, w0, gamma);
+    const ng = p.n + w * p.slope, vp = 1 / p.n;
+    const vg = Math.abs(ng) < 1e-9 ? null : 1 / ng;
+    const kind = p.slope < 0 ? '反常色散' : p.slope > 0 ? '正常色散' : '色散转折点';
+    const warning = vg === null ? '群速发散' : vg < 0 ? 'vg < 0' : vg > 1 ? 'vg > c' : '';
+    const speed = x => x === null ? '发散' : (Math.abs(x) >= 1000 ? x.toExponential(2) : x.toFixed(4)) + 'c';
+    for (const input of dispInputs) {
+      document.getElementById(input.id + 'Val').textContent = input.valueAsNumber.toFixed(input === el.dispW ? 3 : 2);
+    }
+    const fraction = (w0 - el.dispW.min) / (el.dispW.max - el.dispW.min);
+    document.getElementById('w_dispRes').style.left = 'calc(7.5px + (100% - 15px) * ' + fraction + ')';
+    document.getElementById('w_dispType').textContent = kind;
+    document.getElementById('w_dispN').textContent = p.n.toFixed(5);
+    document.getElementById('w_dispKappa').textContent = p.kappa.toFixed(5);
+    document.getElementById('w_dispA').textContent = p.absorption.toFixed(5);
+    document.getElementById('w_dispSlope').textContent = (p.slope > 0 ? '+' : '') + p.slope.toPrecision(5);
+    document.getElementById('w_dispNg').textContent = ng.toPrecision(6);
+    el.dispVp.textContent = speed(vp);
+    el.dispVg.textContent = speed(vg);
+    const note = document.getElementById('w_dispNote');
+    note.classList.toggle('warn', !!warning || p.slope < 0);
+    note.textContent = (warning ? warning + '，不违反因果律。' : '') +
+      (p.slope < 0 || warning ? '频谱各部分衰减和相移不同，包络会重塑。' : '折射率随频率上升，相速下降。') +
+      '信号速度仍 ≤ c。';
+    el.stageHint.textContent = kind + ' · ω/Ω = ' + w.toFixed(3) + (p.absorption >= 0.5 ? ' · 吸收带内' : '');
+
+    // 扫频时保留同一组纵轴刻度和区间，改变介质参数才重算背景曲线。
+    let chart = dispersion && dispersion.chart;
+    if (!chart || chart.w0 !== w0 || chart.gamma !== gamma) {
+      const samples = Array.from({ length: 401 }, (_, i) => lorentz(i / 200, w0, gamma));
+      const ns = samples.map(s => s.n);
+      const lo = Math.floor(10 * Math.min(...ns)) / 10;
+      const hi = Math.ceil(10 * Math.max(...ns)) / 10;
+      const upper = Math.ceil(10 * Math.max(1, ...samples.map(s => s.kappa))) / 10;
+      const first = samples.findIndex(s => s.slope < 0);
+      const last = samples.findIndex((s, i) => i > first && s.slope > 0);
+      chart = { w0, gamma, samples, lo, hi, upper, first, last };
+    }
+
+    // 高斯入射谱覆盖 ±4σ，保持所有分量的频率为正。
+    const sigma = Math.min(0.1, w / 5);
+    const spectrum = Array.from({ length: 65 }, (_, i) => {
+      const q = (i - 32) / 8, freq = w + sigma * q;
+      const s = lorentz(freq, w0, gamma);
+      return { q, weight: Math.exp(-q * q / 2), attenuation: freq * s.kappa, phase: freq * (1 - s.n) };
+    });
+    dispersion = { w, p, chart, vp, vg, warning, spectrum, start: state.t };
+  }
+
+  // 在随真空峰移动的时间坐标 τ = σ(t − z/c) 上叠加各频率，保留真实的相对衰减。
+  function pulseProfile(spectrum, distance) {
+    const re = new Float64Array(201), im = new Float64Array(201);
+    let incident = 0;
+    for (const s of spectrum) {
+      incident += s.weight;
+      const a = s.weight * Math.exp(-s.attenuation * distance);
+      for (let i = 0; i < re.length; i++) {
+        const angle = s.q * (i / 20 - 5) + s.phase * distance;
+        re[i] += a * Math.cos(angle);
+        im[i] += a * Math.sin(angle);
+      }
+    }
+    const values = re.map((x, i) => Math.hypot(x, im[i]));
+    const peak = Math.max(...values);
+    return { values, peak, ratio: peak / incident };
+  }
+
+  function drawDispersion(w, h) {
+    if (w < 240 || h < 480) return;
+    const { w: omega, p, chart, vp, vg, warning, spectrum, start } = dispersion;
+    const { samples, lo, hi, upper, w0, gamma, first, last } = chart;
+    const blue = '#1d4ed8', teal = '#007f73', violet = '#7c3aed', orange = '#bc4b09';
+    const ink = '#334155', gray = '#64748b', grid = '#cbd5e1', red = '#be123c';
+    const font = '600 11px ui-monospace, Consolas, monospace';
+    const text = (s, x, y, color = ink, align = 'left') => label(s, x, y, color, font, align);
+    const left = 38, right = w - 18, span = right - left;
+    const x = freq => left + span * freq / 2;
+    const a1 = 40, b1 = h * 0.235, a2 = b1 + 55, b2 = h * 0.485;
+    const yn = n => b1 - (n - lo) / (hi - lo) * (b1 - a1);
+    const ya = v => b2 - v / upper * (b2 - a2);
+    const elapsed = state.t - start;
+    ctx.save();
+    ctx.lineJoin = 'round';
+
+    function curve(from, to, count, y, color, width = 2) {
+      ctx.beginPath();
+      for (let i = 0; i <= count; i++) ctx.lineTo(from + (to - from) * i / count, y(i));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    function key(s, px, py, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(px, py - 4, 8, 8);
+      text(s, px + 13, py, color);
+    }
+
+    // 两图同一频率轴。反常区按斜率划分，吸收带按功率半高宽划分。
+    text('n(ω)  ' + p.n.toFixed(4), 14, 18, blue);
+    key('正常区', w - 131, 18, teal);
+    key('反常区', w - 64, 18, red);
+    ctx.fillStyle = '#dff4f1';
+    ctx.fillRect(left, a1, span, b1 - a1);
+    ctx.fillStyle = '#ffe2e7';
+    ctx.fillRect(x((first - 0.5) / 200), a1, span * (last - first) / 400, b1 - a1);
+    text('κ  ' + p.kappa.toFixed(4), 14, b1 + 35, orange);
+    text('A  ' + p.absorption.toFixed(4), w / 2, b1 + 35, violet, 'center');
+    key('吸收带', w - 64, b1 + 35, '#9a5800');
+    const mid = Math.hypot(w0, gamma / 2);
+    ctx.fillStyle = '#ffedca';
+    ctx.fillRect(x(mid - gamma / 2), a2, span * gamma / 2, b2 - a2);
+    for (let j = 0; j <= 4; j++) {
+      const px = x(j / 2);
+      line(px, a1, px, b1, grid);
+      line(px, a2, px, b2, grid);
+      text(j / 2, px, b2 + 16, gray, 'center');
+    }
+    text('ω/Ω', left - 13, b2 + 16, ink, 'right');
+    for (const n of [lo, (lo + hi) / 2, hi]) {
+      line(left, yn(n), right, yn(n), grid);
+      text(n.toFixed(2), left - 6, yn(n), gray, 'right');
+    }
+    for (const a of [0, 0.5, upper]) {
+      line(left, ya(a), right, ya(a), grid);
+      text(a.toFixed(1), left - 6, ya(a), gray, 'right');
+    }
+    ctx.setLineDash([4, 3]);
+    curve(left, right, 400, i => ya(samples[i].absorption), violet, 1.6);
+    line(x(w0), a1, x(w0), b1, gray);
+    line(x(w0), a2, x(w0), b2, gray);
+    ctx.setLineDash([]);
+    text('ω₀', x(w0), b1 + 13, gray, 'center');
+    curve(left, right, 400, i => yn(samples[i].n), blue);
+    curve(left, right, 400, i => ya(samples[i].kappa), orange);
+    const cursor = x(omega), powerY = ya(p.absorption), kappaY = ya(p.kappa);
+    line(cursor, a1, cursor, b1, ink, 1.4);
+    line(cursor, a2, cursor, b2, ink, 1.4);
+    marker(cursor, yn(p.n), blue);
+    // 两点接近时各显示半个标记，保留同一横坐标与各自的纵坐标。
+    for (const [y, color, side] of [[powerY, violet, -1], [kappaY, orange, 1]]) {
+      ctx.save();
+      if (Math.abs(powerY - kappaY) < 14) {
+        ctx.beginPath();
+        ctx.rect(cursor, y - 8, side * 8, 16);
+        ctx.clip();
+      }
+      marker(cursor, y, color);
+      ctx.restore();
+    }
+
+    // 窄带一阶预测。横轴以当前真空波长为单位，快群速时同步慢放，保持两速度之比。
+    const top = b2 + 33, bottom = h * 0.755, cy = (top + bottom) / 2;
+    const amp = (bottom - top) / 2 - 30;
+    const cycles = elapsed * 2 * omega / Math.max(1, omega, omega * Math.abs(vg));
+    const count = Math.ceil(w / 2);
+    const envelope = i => {
+      const delta = i / count - 0.5 - vg * cycles / 10;
+      return amp * Math.exp(-32 * (delta - Math.round(delta)) ** 2);
+    };
+    line(12, top, w - 12, top, grid);
+    text('载波 vp  ' + el.dispVp.textContent + ' →', 12, top + 15, blue);
+    text('包络 vg  ' + el.dispVg.textContent + (vg === null ? '' : vg < 0 ? ' ←' : ' →'), w - 12, top + 15, teal, 'right');
+    line(14, cy, w - 14, cy, grid);
+    if (vg !== null) {
+      curve(14, w - 14, count, i => cy - envelope(i) * Math.cos(TAU * (cycles - 10 * i / count / vp)), blue, 1.5);
+      curve(14, w - 14, count, i => cy - envelope(i), teal);
+      curve(14, w - 14, count, i => cy + envelope(i), teal);
+    } else {
+      text('群折射率为零，一阶包络近似失效', w / 2, cy, red, 'center');
+    }
+    text('窄带预测 · z →', 12, bottom - 14, ink);
+    text((warning ? warning + ' · ' : '') + '信号速度仍 ≤ c', w - 12, bottom - 14, warning ? red : teal, 'right');
+
+    // 逐段增加传播距离并在终点停留，便于看清强吸收下的峰移与分裂。
+    const distance = Math.min(8, (elapsed + 8) % 11);
+    if (dispersion.distance !== distance) {
+      dispersion.distance = distance;
+      dispersion.profile = pulseProfile(spectrum, distance);
+    }
+    const { values, peak, ratio } = dispersion.profile;
+    const base = h - 31, height = base - bottom - 40;
+    line(12, bottom, w - 12, bottom, grid);
+    text('包络重塑', 12, bottom + 18);
+    key('真空', 68, bottom + 18, gray);
+    key('介质', 118, bottom + 18, violet);
+    text('zΩ/c ' + distance.toFixed(1), w - 12, bottom + 18, ink, 'right');
+    line(14, base, w - 14, base, grid);
+    line(w / 2, base - height, w / 2, base, grid);
+    curve(14, w - 14, 200, i => base - height * values[i] / peak, violet, 2.2);
+    ctx.setLineDash([4, 4]);
+    curve(14, w - 14, 200, i => base - height * Math.exp(-0.5 * (i / 20 - 5) ** 2), gray, 1.4);
+    text('相对真空峰的时间 →', 12, h - 14, gray);
+    text('峰值比 ' + ratio.toFixed(4), w - 12, h - 14, violet, 'right');
     ctx.restore();
   }
 
@@ -9260,6 +10100,530 @@
     }
   }
 
+  /* ================= 2.45 GHz 平面波绘制（真实 SI 尺度 0–30 cm） ================= */
+  function drawMw245(w, h) {
+    const p = mw245Physics();
+    const xL = MW_PAD;
+    const xR = w - MW_PAD;
+    const spanPx = xR - xL;
+    const Lm = MW_SPAN_CM / 100; // 0.30 m
+
+    function cmToX(cm) { return xL + (cm / MW_SPAN_CM) * spanPx; }
+    function xToCm(x) { return ((x - xL) / spanPx) * MW_SPAN_CM; }
+
+    // 底部预留：餐盘与波长标尺区
+    const bottomReserve = state.mwShowPlate ? 90 : 26;
+    const topPad = 24;
+    const plotH = Math.max(150, h - bottomReserve - topPad);
+
+    const showH = state.mwShowH;
+    const yE = showH ? topPad + plotH * 0.27 : topPad + plotH * 0.44;
+    const yAxis = showH ? topPad + plotH * 0.53 : topPad + plotH * 0.78;
+    const yH = showH ? topPad + plotH * 0.79 : yAxis;
+    const ampMax = showH ? Math.min(plotH * 0.18, 78) : Math.min(plotH * 0.34, 108);
+
+    // 视觉慢镜头角频率：2.45 GHz 时约 0.85 Hz 动画周期，并严格正比于 f，保证视觉相速 ∝ 1/√εr
+    const phiT = TAU * 0.85 * (state.mwF / 2.45) * state.t;
+
+    // 1. 介质背景底色（空气透明、食物淡琥珀、水淡天蓝）
+    if (p.alpha > 0) {
+      ctx.save();
+      ctx.fillStyle = p.med.bg;
+      ctx.fillRect(xL, topPad, spanPx, plotH);
+      ctx.restore();
+    }
+
+    // 2. 穿透深度高亮竖带（食物 / 水）
+    if (isFinite(p.dpCm) && p.dpCm < MW_SPAN_CM) {
+      const xDp = cmToX(p.dpCm);
+      ctx.save();
+      ctx.fillStyle = state.mwMed === 'water' ? 'rgba(234,88,12,0.11)' : 'rgba(217,119,6,0.09)';
+      ctx.fillRect(xL, topPad, Math.max(2, xDp - xL), plotH);
+
+      // 功率穿透深度 dp = 1/(2α) 虚线
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(234,88,12,0.82)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(xDp, topPad + 6);
+      ctx.lineTo(xDp, topPad + plotH - 4);
+      ctx.stroke();
+
+      // 场强 1/e 深度 δE = 1/α 细虚线
+      if (isFinite(p.deCm) && p.deCm < MW_SPAN_CM) {
+        const xDe = cmToX(p.deCm);
+        ctx.setLineDash([2, 4]);
+        ctx.strokeStyle = 'rgba(234,88,12,0.42)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(xDe, topPad + 12);
+        ctx.lineTo(xDe, topPad + plotH - 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const dpText = (spanPx < 320 ? 'dp' : '功率穿透深度 dp') + ' = ' + p.dpCm.toFixed(2) +
+        ' cm · δE = ' + p.deCm.toFixed(2) + ' cm';
+      label(dpText, xL, 13, '#c2410c', '700 10.5px ui-monospace, Consolas, monospace', 'left');
+    }
+
+    // 3. 驻波右端金属炉腔壁（z = 30 cm，理想导体 Γ = −1）
+    if (state.mwStanding) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(71,85,105,0.16)';
+      ctx.fillRect(xR, topPad, 12, plotH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xR, topPad);
+      ctx.lineTo(xR, topPad + plotH);
+      ctx.stroke();
+      // 金属剖面斜线
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(51,65,85,0.55)';
+      for (let yy = topPad + 6; yy < topPad + plotH; yy += 10) {
+        ctx.beginPath();
+        ctx.moveTo(xR, yy);
+        ctx.lineTo(xR + 10, yy - 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+      label('金属炉壁 (Γ=−1)', xR - 6, yAxis - 12, '#334155',
+        '700 10px ui-monospace, Consolas, monospace', 'right');
+    }
+
+    // 4. 轨道基线与 z 轴（真实 cm 刻度）
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(15,23,42,0.14)';
+    ctx.beginPath();
+    ctx.moveTo(xL, yE); ctx.lineTo(xR, yE);
+    if (showH) { ctx.moveTo(xL, yH); ctx.lineTo(xR, yH); }
+    ctx.stroke();
+    ctx.restore();
+
+    // 传播轴 z (cm)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(51,65,85,0.72)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(xL, yAxis);
+    ctx.lineTo(xR - 10, yAxis);
+    ctx.stroke();
+    ctx.restore();
+    arrowHead(xR - 2, yAxis, 0, 7.5, 'rgba(51,65,85,0.85)');
+
+    // cm 刻度（每 1 cm 细刻度，每 5 cm 主刻度）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(51,65,85,0.48)';
+    ctx.fillStyle = 'rgba(51,65,85,0.68)';
+    ctx.font = '600 9.5px ui-monospace, Consolas, monospace';
+    ctx.textBaseline = 'top';
+    for (let cm = 0; cm <= MW_SPAN_CM; cm += 1) {
+      const x = cmToX(cm);
+      const major = cm % 5 === 0;
+      ctx.lineWidth = major ? 1.1 : 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x, yAxis - (major ? 4 : 2));
+      ctx.lineTo(x, yAxis + (major ? 4 : 2));
+      ctx.stroke();
+      if (major) {
+        ctx.textAlign = cm === 0 ? 'left' : (cm === MW_SPAN_CM ? 'right' : 'center');
+        ctx.fillText(cm === MW_SPAN_CM ? cm + ' cm' : String(cm), x, yAxis + 6);
+      }
+    }
+    ctx.restore();
+
+    label('E ∥ x̂', xR, 13, '#b42318', '700 11px ui-monospace, Consolas, monospace', 'right');
+    if (showH) {
+      label('H ∥ ŷ · 本征波阻抗 |η| = ' + p.etaMag.toFixed(1) + ' Ω', xR, yH + ampMax + 9, '#1d4ed8',
+        '700 10.5px ui-monospace, Consolas, monospace', 'right');
+    }
+
+    // 5. 场函数定义（严格有耗 + 理想壁驻波解析解）
+    function EiAt(zm) {
+      return Math.exp(-p.alpha * zm) * Math.cos(phiT - p.beta * zm);
+    }
+    function ErAt(zm) {
+      return -Math.exp(-p.alpha * (2 * Lm - zm)) * Math.cos(phiT + p.beta * zm - 2 * p.beta * Lm);
+    }
+    function EAtMw(zm) {
+      return state.mwStanding ? (EiAt(zm) + ErAt(zm)) : EiAt(zm);
+    }
+    function EnvAtMw(zm) {
+      const ai = Math.exp(-p.alpha * zm);
+      if (!state.mwStanding) return ai;
+      const ar = Math.exp(-p.alpha * (2 * Lm - zm));
+      return Math.sqrt(Math.max(0, ai * ai + ar * ar - 2 * ai * ar * Math.cos(2 * p.beta * (Lm - zm))));
+    }
+    function HAtMw(zm) {
+      const hi = Math.exp(-p.alpha * zm) * Math.cos(phiT - p.beta * zm - p.etaPhase);
+      if (!state.mwStanding) return hi;
+      // 理想导体边界处切向 H 反射同相叠加（+1）
+      const hr = Math.exp(-p.alpha * (2 * Lm - zm)) * Math.cos(phiT + p.beta * zm - 2 * p.beta * Lm - p.etaPhase);
+      return hi + hr;
+    }
+
+    const scaleUnit = state.mwStanding ? ampMax * 0.48 : ampMax * 0.90;
+
+    // 6. 绘制 E 场（行波或驻波）
+    function strokeCurve(fn, yBase, scale, color, width, dash) {
+      ctx.save();
+      ctx.setLineDash(dash || []);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const stepPx = 1;
+      for (let x = xL; x <= xR; x += stepPx) {
+        const zm = xToCm(x) / 100;
+        const y = yBase - fn(zm) * scale;
+        if (x === xL) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // E 浅色填充
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(xL, yE);
+    for (let x = xL; x <= xR; x += 1) {
+      const zm = xToCm(x) / 100;
+      ctx.lineTo(x, yE - EAtMw(zm) * scaleUnit);
+    }
+    ctx.lineTo(xR, yE);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(217,45,32,0.075)';
+    ctx.fill();
+    ctx.restore();
+
+    // 驻波时画淡色入射波、反射波分量
+    if (state.mwStanding) {
+      strokeCurve(EiAt, yE, scaleUnit, 'rgba(217,45,32,0.38)', 1.2, [5, 4]);
+      strokeCurve(ErAt, yE, scaleUnit, 'rgba(180,83,9,0.45)', 1.2, [5, 4]);
+    }
+
+    // 衰减包络 / 合成场包络
+    if (state.mwStanding || p.alpha > 0) {
+      strokeCurve(EnvAtMw, yE, scaleUnit, 'rgba(124,58,237,0.78)', 1.3, [4, 4]);
+      strokeCurve(function (zm) { return -EnvAtMw(zm); }, yE, scaleUnit, 'rgba(124,58,237,0.78)', 1.3, [4, 4]);
+    }
+
+    // E 主波形（白描边 + 红主线）
+    strokeCurve(EAtMw, yE, scaleUnit, 'rgba(255,255,255,0.88)', 3.6);
+    strokeCurve(EAtMw, yE, scaleUnit, '#d92d20', 2.2);
+
+    // E 竖直矢量箭头（短波长时适度加密）
+    const lamPx = (p.lamCm / MW_SPAN_CM) * spanPx;
+    const vecStep = clamp(Math.round(lamPx / 7), 16, 32);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(217,45,32,0.72)';
+    ctx.lineWidth = 1.15;
+    for (let x = xL + vecStep * 0.5; x <= xR - 6; x += vecStep) {
+      const zm = xToCm(x) / 100;
+      const val = EAtMw(zm);
+      if (Math.abs(val) * scaleUnit < 6) continue;
+      const yy = yE - val * scaleUnit;
+      ctx.beginPath();
+      ctx.moveTo(x, yE);
+      ctx.lineTo(x, yy);
+      ctx.stroke();
+      arrowHead(x, yy, val > 0 ? -Math.PI / 2 : Math.PI / 2, 4.8, 'rgba(217,45,32,0.9)');
+    }
+    ctx.restore();
+
+    // 7. 只有无耗介质的等幅反射才产生周期性零点。此时波腹包络为 2E₀。
+    const antis = [];
+    if (p.idealStanding) {
+      const halfCm = p.halfLamCm;
+      const nodes = [];
+      for (let m = 0; m * halfCm <= MW_SPAN_CM; m++) {
+        const zNode = MW_SPAN_CM - m * halfCm;
+        nodes.push({ x: cmToX(zNode) });
+        const zAnti = zNode - halfCm / 2;
+        if (zAnti >= 0) antis.push({ cm: zAnti, x: cmToX(zAnti) });
+      }
+
+      // 绘制波节（蓝灰空心圆）
+      for (let i = 0; i < nodes.length; i++) {
+        const nd = nodes[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(nd.x, yE, 4.2, 0, TAU);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+        ctx.restore();
+      }
+      // 绘制波腹（暖橙发光圆）
+      for (let i = 0; i < antis.length; i++) {
+        const an = antis[i];
+        const topY = yE - 2 * scaleUnit;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(an.x, topY, 7.5, 0, TAU);
+        ctx.fillStyle = 'rgba(234,88,12,0.22)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(an.x, topY, 3.8, 0, TAU);
+        ctx.fillStyle = '#ea580c';
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 在中偏右侧找一对相邻波腹，尽量避开边缘，标出「热点间距 λ/2」
+      if (antis.length >= 2) {
+        let pairIdx = antis.length >= 3 ? 1 : 0;
+        for (let i = 0; i < antis.length - 1; i++) {
+          if (antis[i].x < xR - 95 && antis[i + 1].x > xL + 20) { pairIdx = i; break; }
+        }
+        const aRight = antis[pairIdx];
+        const aLeft = antis[pairIdx + 1];
+        const yDim = Math.max(topPad + 14, yE - 2 * scaleUnit - 16);
+
+        ctx.save();
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(aLeft.x, yDim - 4); ctx.lineTo(aLeft.x, yDim + 4);
+        ctx.moveTo(aLeft.x, yDim); ctx.lineTo(aRight.x, yDim);
+        ctx.moveTo(aRight.x, yDim - 4); ctx.lineTo(aRight.x, yDim + 4);
+        ctx.stroke();
+        ctx.restore();
+        arrowHead(aLeft.x, yDim, Math.PI, 4.8, '#ea580c');
+        arrowHead(aRight.x, yDim, 0, 4.8, '#ea580c');
+
+        const txtHalf = '热点间距 λ/2 = ' + p.halfLamCm.toFixed(2) + ' cm';
+        const midX = (aLeft.x + aRight.x) * 0.5;
+        const tx = clamp(midX, xL + 75, xR - 125);
+        label(txtHalf, tx, yDim - 9, '#c2410c', '700 10.5px ui-monospace, Consolas, monospace', 'center');
+
+        // 单处清晰文字标注「波腹(热点)」与「波节(冷点)」
+        label('波腹(热点)', aLeft.x, yE - 2 * scaleUnit + 15, '#c2410c',
+          '700 9.5px ui-monospace, Consolas, monospace', 'center');
+        if (nodes.length >= 2) {
+          const ndPick = nodes[1].x > xL + 30 ? nodes[1] : nodes[0];
+          label('波节(冷点)', ndPick.x, yE + 15, '#475569',
+            '700 9.5px ui-monospace, Consolas, monospace', 'center');
+        }
+      }
+    }
+
+    // 8. 绘制 H 矢量与波形（下轨）及坡印廷矢量 S 方向
+    if (showH) {
+      // H 浅色填充
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(xL, yH);
+      for (let x = xL; x <= xR; x += 1) {
+        const zm = xToCm(x) / 100;
+        ctx.lineTo(x, yH - HAtMw(zm) * scaleUnit);
+      }
+      ctx.lineTo(xR, yH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(29,78,216,0.07)';
+      ctx.fill();
+      ctx.restore();
+
+      strokeCurve(HAtMw, yH, scaleUnit, 'rgba(255,255,255,0.88)', 3.5);
+      strokeCurve(HAtMw, yH, scaleUnit, '#1d4ed8', 2.1);
+
+      // +x 向上、+z 向右，故 +y 出纸面（⊙），−y 入纸面（⊗）。
+      ctx.save();
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 1.4;
+      for (let x = xL + vecStep * 0.5; x <= xR - 6; x += vecStep) {
+        const val = HAtMw(xToCm(x) / 100);
+        if (Math.abs(val) * scaleUnit < 6) continue;
+        const yy = yH - val * scaleUnit;
+        ctx.beginPath();
+        ctx.arc(x, yy, 5, 0, TAU);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        if (val > 0) {
+          ctx.arc(x, yy, 1.8, 0, TAU);
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fill();
+        } else {
+          ctx.moveTo(x - 3, yy - 3); ctx.lineTo(x + 3, yy + 3);
+          ctx.moveTo(x - 3, yy + 3); ctx.lineTo(x + 3, yy - 3);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 完全驻波的平均能流为零。有耗介质中净功率沿 +z 传入，在金属壁处降为零。
+      const sy = yAxis - 12;
+      label(p.idealStanding ? '时间平均 ⟨S⟩ = 0' : '时间平均 ⟨S⟩ 沿 +z',
+        xL + 2, sy, '#047857', '700 10.5px ui-monospace, Consolas, monospace', 'left');
+      if (!p.idealStanding) {
+        const end = xL + Math.min(180, spanPx - (state.mwStanding ? 93 : 8));
+        ctx.save();
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xL + 102, sy);
+        ctx.lineTo(end, sy);
+        ctx.stroke();
+        ctx.restore();
+        arrowHead(end + 3, sy, 0, 6, '#059669');
+      }
+    }
+
+    // 9. 底部：实时波长标尺 λ 与 ⌀26 cm 微波炉餐盘对照
+    if (state.mwShowPlate) {
+      const yLam = h - 54;
+      const yPlate = h - 22;
+
+      // 餐盘范围：z = 2 cm ~ 28 cm（严格 26 cm）
+      const px1 = cmToX(2);
+      const px2 = cmToX(2 + MW_PLATE_CM);
+      const pw = px2 - px1;
+
+      // 绘制餐盘侧剖面托盘
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(px1, yPlate - 7);
+      ctx.lineTo(px1 + 12, yPlate + 5);
+      ctx.lineTo(px2 - 12, yPlate + 5);
+      ctx.lineTo(px2, yPlate - 7);
+      ctx.lineTo(px2 - 6, yPlate - 7);
+      ctx.lineTo(px2 - 15, yPlate + 1);
+      ctx.lineTo(px1 + 15, yPlate + 1);
+      ctx.lineTo(px1 + 6, yPlate - 7);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(148,163,184,0.28)';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // 餐盘宽度指示微刻度
+      ctx.strokeStyle = 'rgba(71,85,105,0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px1, yPlate - 11); ctx.lineTo(px1, yPlate + 9);
+      ctx.moveTo(px2, yPlate - 11); ctx.lineTo(px2, yPlate + 9);
+      ctx.stroke();
+      ctx.restore();
+
+      // 仅无耗驻波有波腹标记。
+      let plateHotCount = 0;
+      for (const an of antis) {
+        if (an.cm < 2 || an.cm > 2 + MW_PLATE_CM) continue;
+        plateHotCount++;
+        const gr = ctx.createRadialGradient(an.x, yPlate - 2, 1, an.x, yPlate - 2, 14);
+        gr.addColorStop(0, 'rgba(234,88,12,0.55)');
+        gr.addColorStop(1, 'rgba(234,88,12,0)');
+        ctx.save();
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.ellipse(an.x, yPlate - 2, 14, 6, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 餐盘文字标注（居中于餐盘正上方）
+      const plateCenter = (px1 + px2) * 0.5;
+      const plateText = p.idealStanding
+        ? ('典型微波炉餐盘 ⌀26 cm（沿直径 ' + plateHotCount + ' 处电场波腹）')
+        : ('典型微波炉餐盘 ⌀26 cm（盘宽 ≈ ' + (MW_PLATE_CM / p.lamCm).toFixed(1) + ' λ）');
+      label(plateText, plateCenter, yPlate - 11, '#334155',
+        '700 10px ui-monospace, Consolas, monospace', 'center');
+
+      // 满波长放不下时按同一厘米刻度画半波长（0.5 GHz 下最大约 29.98 cm）。
+      const useHalf = p.lamCm > MW_SPAN_CM;
+      const scaleCm = useHalf ? p.halfLamCm : p.lamCm;
+      const zStart = Math.min(2, MW_SPAN_CM - scaleCm);
+      const lx1 = cmToX(zStart);
+      const lx2 = cmToX(zStart + scaleCm);
+
+      ctx.save();
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(lx1, yLam - 5); ctx.lineTo(lx1, yLam + 5);
+      ctx.moveTo(lx1, yLam); ctx.lineTo(lx2, yLam);
+      ctx.moveTo(lx2, yLam - 5); ctx.lineTo(lx2, yLam + 5);
+      ctx.stroke();
+      ctx.restore();
+      arrowHead(lx1, yLam, Math.PI, 4.8, '#0f766e');
+      arrowHead(lx2, yLam, 0, 4.8, '#0f766e');
+
+      let lamTxt = '波长 λ = ' + p.lamCm.toFixed(2) + ' cm';
+      if (useHalf) lamTxt += ' · 标尺 λ/2 = ' + scaleCm.toFixed(2) + ' cm';
+      if (useHalf || lx2 - lx1 >= 96) {
+        label(lamTxt, useHalf ? plateCenter : (lx1 + lx2) * 0.5, yLam - 10, '#0f766e',
+          '700 10.5px ui-monospace, Consolas, monospace', 'center');
+      } else {
+        if (p.er > 1 && xR - lx2 > 180) lamTxt += '（缩短 ' + (p.lam0Cm / p.lamCm).toFixed(1) + '×）';
+        label(lamTxt, lx2 + 10, yLam, '#0f766e', '700 10.5px ui-monospace, Consolas, monospace', 'left');
+      }
+    }
+
+    // 10. 鼠标悬停实时物理读数
+    if (state.mwHoverCm != null) {
+      const hx = cmToX(state.mwHoverCm);
+      const zm = state.mwHoverCm / 100;
+      const eVal = EAtMw(zm);
+      const hVal = HAtMw(zm);
+      const envVal = EnvAtMw(zm);
+
+      ctx.save();
+      ctx.setLineDash([2, 4]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(15,23,42,0.42)';
+      ctx.beginPath();
+      ctx.moveTo(hx, topPad);
+      ctx.lineTo(hx, topPad + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      marker(hx, yE - eVal * scaleUnit, '#d92d20');
+      if (showH) marker(hx, yH - hVal * scaleUnit, '#1d4ed8');
+
+      const lines = [
+        'z = ' + state.mwHoverCm.toFixed(1) + ' cm',
+        'E/E₀ = ' + fmt2(eVal) + '  H/H₀ = ' + fmt2(hVal),
+        state.mwStanding
+          ? ('合成场包络 = ' + fmt2(envVal))
+          : ('衰减因子 e^(-αz) = ' + Math.exp(-p.alpha * zm).toFixed(2))
+      ];
+      const bw = 178;
+      const bh = 54;
+      const bx = w - bw - 12;
+      const by = h - bh - (state.mwShowPlate ? 78 : 12);
+
+      ctx.save();
+      roundRect(bx, by, bw, bh, 8);
+      ctx.fillStyle = 'rgba(8,16,28,0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148,163,184,0.26)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.font = '600 10.5px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#7ff3e0';
+      ctx.fillText(lines[0], bx + 9, by + 7);
+      ctx.fillStyle = '#e8f0fb';
+      ctx.fillText(lines[1], bx + 9, by + 22);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(lines[2], bx + 9, by + 37);
+      ctx.restore();
+    }
+  }
+
   /* ================= 读数同步 ================= */
   function syncReadout() {
     el.roV.textContent = fmt2(phys.v);
@@ -9296,6 +10660,97 @@
     }
 
     if (state.mode === 'inc') syncIncReadout();
+    if (state.mode === 'mw245') syncMw245Readout();
+  }
+
+  /* ================= 2.45 GHz 读数与面板同步 ================= */
+  function syncMw245Readout() {
+    const p = mw245Physics();
+    el.mwRoTitle.textContent = state.mwF.toFixed(2) + ' GHz 平面波 · ' + p.med.name + '（SI 单位）';
+    el.mwRoF.textContent = p.isISM ? (state.mwF.toFixed(2) + ' GHz · ISM') : (state.mwF.toFixed(2) + ' GHz');
+    el.mwRoLam.textContent = fmtCm(p.lamCm);
+    el.mwRoHalf.textContent = fmtCm(p.halfLamCm);
+    el.mwRoK.textContent = p.beta.toFixed(2) + ' rad/m';
+    el.mwRoEta.textContent = p.etaMag.toFixed(1) + ' Ω';
+    el.mwRoDp.textContent = isFinite(p.dpCm) ? (p.dpCm.toFixed(2) + ' cm') : '∞（无耗）';
+
+    const noteParts = [];
+    if (state.mwF === 2.45) noteParts.push('微波炉 / WiFi 共用 ISM 频段');
+    noteParts.push('εᵣ′=' + p.er.toFixed(2) + ', tanδ=' + p.td.toFixed(3));
+    if (isFinite(p.dpCm)) {
+      noteParts.push('α=' + p.alpha.toFixed(1) + ' Np/m · 场深 δE=' + p.deCm.toFixed(2) + ' cm');
+    } else if (state.mwStanding) {
+      noteParts.push('相邻波腹间距 ' + p.halfLamCm.toFixed(2) + ' cm');
+    } else {
+      noteParts.push('λ/λ₀=' + p.lamRatio.toFixed(2) + '× · ⟨S⟩ 沿 +z');
+    }
+    el.mwNote.textContent = noteParts.join(' · ');
+  }
+
+  function syncMw245UI() {
+    const p = mw245Physics();
+    el.mwFVal.textContent = state.mwF.toFixed(2) + ' GHz';
+    if (el.mwBadge) {
+      el.mwBadge.hidden = !p.isISM;
+      el.mwBadge.textContent = state.mwF === 2.45 ? '微波炉 / WiFi' : 'ISM 频段';
+    }
+    el.mwMedName.textContent = p.med.tag;
+    el.mwMedParam.textContent = p.er.toFixed(2) + ' / ' + p.td.toFixed(3);
+    el.mwLamRatio.textContent = p.lamRatio.toFixed(2) + '×' + (p.er > 1 ? (' (约 1/' + Math.sqrt(p.er).toFixed(1) + ')') : '');
+    el.mwDpStat.textContent = isFinite(p.dpCm)
+      ? (p.dpCm.toFixed(2) + ' cm（δE ' + p.deCm.toFixed(2) + ' cm）')
+      : '∞（无耗）';
+
+    const isAir = state.mwMed === 'air';
+    const isFood = state.mwMed === 'food';
+    const isWater = state.mwMed === 'water';
+    el.mwMedAir.classList.toggle('is-on', isAir);
+    el.mwMedFood.classList.toggle('is-on', isFood);
+    el.mwMedWater.classList.toggle('is-on', isWater);
+    el.mwMedAir.setAttribute('aria-pressed', isAir ? 'true' : 'false');
+    el.mwMedFood.setAttribute('aria-pressed', isFood ? 'true' : 'false');
+    el.mwMedWater.setAttribute('aria-pressed', isWater ? 'true' : 'false');
+
+    syncMw245Legend();
+    syncMw245Readout();
+  }
+
+  function syncMw245Legend() {
+    const is245 = state.mode === 'mw245';
+    const p = mw245Physics();
+    el.lgMwE.hidden = !is245;
+    el.lgMwH.hidden = !(is245 && state.mwShowH);
+    el.lgMwS.hidden = !(is245 && state.mwShowH);
+    el.lgMwEnv.hidden = !(is245 && (state.mwStanding || p.alpha > 0));
+    el.lgMwAnti.hidden = !(is245 && p.idealStanding);
+    el.lgMwNode.hidden = !(is245 && p.idealStanding);
+    el.lgMwPlate.hidden = !(is245 && state.mwShowPlate);
+  }
+
+  function setMwMedium(medKey) {
+    if (!MW_MEDIA[medKey]) return;
+    state.mwMed = medKey;
+    syncMw245UI();
+    setStageHint();
+  }
+
+  function resetMw245() {
+    state.mwF = 2.45;
+    state.mwMed = 'air';
+    state.mwStanding = false;
+    state.mwShowH = true;
+    state.mwShowPlate = true;
+    state.speed = 1;
+    state.mwHoverCm = null;
+
+    el.mwF.value = '2.45';
+    el.mwStanding.checked = false;
+    el.mwShowH.checked = true;
+    el.mwShowPlate.checked = true;
+    setPlaying(true);
+    syncUI();
+    syncMw245UI();
+    setStageHint();
   }
 
   /* ================= 入射读数 ================= */
@@ -9379,17 +10834,35 @@
     const isWave = mode === 'wave';
     const isPol = mode === 'pol';
     const isInc = mode === 'inc';
+    const is245 = mode === 'mw245';
+    const isLin = mode === 'linear';
+    const isDisp = mode === 'disp';
 
     el.modeWave.classList.toggle('is-on', isWave);
     el.modePol.classList.toggle('is-on', isPol);
     el.modeInc.classList.toggle('is-on', isInc);
+    if (el.mode245) el.mode245.classList.toggle('is-on', is245);
+    el.modeLin.classList.toggle('is-on', isLin);
+    el.modeDisp.classList.toggle('is-on', isDisp);
     el.modeWave.setAttribute('aria-pressed', isWave ? 'true' : 'false');
     el.modePol.setAttribute('aria-pressed', isPol ? 'true' : 'false');
     el.modeInc.setAttribute('aria-pressed', isInc ? 'true' : 'false');
+    if (el.mode245) el.mode245.setAttribute('aria-pressed', is245 ? 'true' : 'false');
+    el.modeLin.setAttribute('aria-pressed', isLin ? 'true' : 'false');
+    el.modeDisp.setAttribute('aria-pressed', isDisp ? 'true' : 'false');
+
+    // 三个专题子模式分别使用独立的参数卡。
+    for (const card of [el.srcCard, el.medCard, el.animCard, el.modelCard, el.calcCard]) {
+      card.hidden = is245 || isLin || isDisp;
+    }
+    for (const card of el.linCards) card.hidden = !isLin;
+    for (const card of el.dispCards) card.hidden = !isDisp;
 
     el.polCard.hidden = !isPol;
     el.incCard.hidden = !isInc;
     el.incModes.hidden = !isInc;
+    if (el.mwCtrlCard) el.mwCtrlCard.hidden = !is245;
+    if (el.mwFormulaCard) el.mwFormulaCard.hidden = !is245;
 
     el.lgE.hidden = !isWave;
     el.lgB.hidden = !(isWave && state.showB);
@@ -9399,11 +10872,20 @@
     el.lgPy.hidden = !isPol;
     el.lgTr.hidden = !isPol;
     syncIncLegend();
+    syncMw245Legend();
 
     el.readout.classList.toggle('is-inc', isInc);
+    el.readout.classList.toggle('is-245', is245);
+    wrap.classList.toggle('is-245', is245);
+    wrap.classList.toggle('is-linear', isLin);
+    wrap.classList.toggle('is-disp', isDisp);
 
     if (!isWave) state.hoverZ = null;
-    setStageHint();
+    if (!is245) state.mwHoverCm = null;
+    if (isDisp) syncDispersion();
+    else setStageHint();
+    if (is245) syncMw245UI();
+    if (isLin) syncLinear();
     syncReadout();
     resequenceCards();
   }
@@ -9434,7 +10916,14 @@
   }
 
   function setStageHint() {
-    if (state.mode === 'inc') {
+    if (state.mode === 'linear') {
+      el.stageHint.textContent = '线性极化波 · 合成与分解';
+    } else if (state.mode === 'mw245') {
+      const p = mw245Physics();
+      if (p.idealStanding) el.stageHint.textContent = '驻波 · 相邻波腹间距 λ/2 = ' + p.halfLamCm.toFixed(2) + ' cm';
+      else if (state.mwStanding) el.stageHint.textContent = p.med.name + ' · 有耗反射 · 仅金属壁处 E 恒为零';
+      else el.stageHint.textContent = state.mwF.toFixed(2) + ' GHz · ' + p.med.name + ' · λ = ' + p.lamCm.toFixed(2) + ' cm';
+    } else if (state.mode === 'inc') {
       el.stageHint.textContent = state.incMode === 'normal'
         ? '正入射 · 入射波 / 反射波 / 透射波 · 媒质 1 驻波包络'
         : '斜入射 · 斯涅尔定律 · 菲涅尔反射系数';
@@ -9483,7 +10972,8 @@
     el.e0Val.textContent = state.e0.toFixed(2);
     el.epsVal.textContent = state.epsr.toFixed(2);
     el.muVal.textContent = state.mur.toFixed(2);
-    el.spdVal.textContent = state.speed.toFixed(1) + '×';
+    el.spd.value = el.mwSpd.value = String(state.speed);
+    el.spdVal.textContent = el.mwSpdVal.textContent = state.speed.toFixed(1) + '×';
     el.vStat.textContent = fmt2(phys.v);
   }
 
@@ -9492,6 +10982,14 @@
     state.playing = p;
     el.play.textContent = p ? '⏸ 暂停' : '▶ 播放';
     el.play.setAttribute('aria-pressed', p ? 'true' : 'false');
+    el.linPlay.textContent = el.play.textContent;
+    el.linPlay.setAttribute('aria-pressed', p ? 'true' : 'false');
+    el.dispPlay.textContent = el.play.textContent;
+    el.dispPlay.setAttribute('aria-pressed', p ? 'true' : 'false');
+    if (el.mwPlay) {
+      el.mwPlay.textContent = p ? '⏸ 暂停' : '▶ 播放';
+      el.mwPlay.setAttribute('aria-pressed', p ? 'true' : 'false');
+    }
   }
 
   function resetScene() {
@@ -9509,10 +11007,9 @@
     el.e0.value = String(PRESET.e0);
     el.eps.value = String(PRESET.epsr);
     el.mu.value = String(PRESET.mur);
-    el.spd.value = String(PRESET.speed);
     el.chkB.checked = true;
-    if (el.lgB) el.lgB.hidden = false;
     el.chkProbe.checked = true;
+    el.lgB.hidden = el.lgProbe.hidden = state.mode !== 'wave';
 
     setPlaying(true);
     refreshPhysics();
@@ -9552,17 +11049,86 @@
 
   el.chkB.addEventListener('change', function () {
     state.showB = el.chkB.checked;
-    if (el.lgB) el.lgB.hidden = !state.showB;
+    if (el.lgB) el.lgB.hidden = !(state.mode === 'wave' && state.showB);
   });
   el.chkProbe.addEventListener('change', function () {
     state.showProbe = el.chkProbe.checked;
-    if (el.lgProbe) el.lgProbe.hidden = !state.showProbe;
+    if (el.lgProbe) el.lgProbe.hidden = !(state.mode === 'wave' && state.showProbe);
     syncReadout();
   });
 
   el.modeWave.addEventListener('click', function () { setMode('wave'); });
   el.modePol.addEventListener('click', function () { setMode('pol'); });
   el.modeInc.addEventListener('click', function () { setMode('inc'); });
+  if (el.mode245) el.mode245.addEventListener('click', function () { setMode('mw245'); });
+  el.modeLin.addEventListener('click', function () { setMode('linear'); });
+  el.modeDisp.addEventListener('click', function () { setMode('disp'); });
+
+  for (const input of dispInputs) input.addEventListener('input', syncDispersion);
+  el.dispPlay.addEventListener('click', function () { setPlaying(!state.playing); });
+  el.dispReset.addEventListener('click', function () {
+    for (const input of dispInputs) input.value = input.defaultValue;
+    state.speed = PRESET.speed;
+    syncUI();
+    syncDispersion();
+    setPlaying(true);
+  });
+
+  const linInputs = [el.linEx, el.linEy, el.linPhi, el.linTheta];
+  for (const input of linInputs) input.addEventListener('input', syncLinear);
+  el.linPlay.addEventListener('click', function () { setPlaying(!state.playing); });
+  el.linReset.addEventListener('click', function () {
+    for (const input of linInputs) input.value = input.defaultValue;
+    state.speed = PRESET.speed;
+    syncUI();
+    syncLinear();
+    setPlaying(true);
+  });
+
+  // —— 2.45 GHz 子模式控件事件 ——
+  if (el.mwF) {
+    el.mwF.addEventListener('input', function () {
+      state.mwF = parseFloat(el.mwF.value);
+      syncMw245UI();
+      setStageHint();
+    });
+  }
+  if (el.mwMedAir) el.mwMedAir.addEventListener('click', function () { setMwMedium('air'); });
+  if (el.mwMedFood) el.mwMedFood.addEventListener('click', function () { setMwMedium('food'); });
+  if (el.mwMedWater) el.mwMedWater.addEventListener('click', function () { setMwMedium('water'); });
+  if (el.mwStanding) {
+    el.mwStanding.addEventListener('change', function () {
+      state.mwStanding = el.mwStanding.checked;
+      syncMw245UI();
+      setStageHint();
+    });
+  }
+  if (el.mwShowH) {
+    el.mwShowH.addEventListener('change', function () {
+      state.mwShowH = el.mwShowH.checked;
+      syncMw245Legend();
+    });
+  }
+  if (el.mwShowPlate) {
+    el.mwShowPlate.addEventListener('change', function () {
+      state.mwShowPlate = el.mwShowPlate.checked;
+      syncMw245Legend();
+    });
+  }
+  if (el.mwSpd) {
+    el.mwSpd.addEventListener('input', function () {
+      state.speed = parseFloat(el.mwSpd.value);
+      syncUI();
+    });
+  }
+  if (el.mwPlay) {
+    el.mwPlay.addEventListener('click', function () {
+      setPlaying(!state.playing);
+    });
+  }
+  if (el.mwReset) {
+    el.mwReset.addEventListener('click', resetMw245);
+  }
 
   el.incNormalBtn.addEventListener('click', function () { setIncSub('normal'); });
   el.incObliqueBtn.addEventListener('click', function () { setIncSub('oblique'); });
@@ -9649,20 +11215,24 @@
   });
 
   canvas.addEventListener('pointermove', function (ev) {
-    if (state.mode !== 'wave') return;
     const rect = canvas.getBoundingClientRect();
     const x = ev.clientX - rect.left;
-    state.hoverZ = clamp(xToZ(x, rect.width), 0, Z_SPAN);
+    if (state.mode === 'wave') {
+      state.hoverZ = clamp(xToZ(x, rect.width), 0, Z_SPAN);
+    } else if (state.mode === 'mw245') {
+      state.mwHoverCm = clamp(((x - MW_PAD) / (rect.width - 2 * MW_PAD)) * MW_SPAN_CM, 0, MW_SPAN_CM);
+    }
   });
   canvas.addEventListener('pointerleave', function () {
     state.hoverZ = null;
+    state.mwHoverCm = null;
   });
 
   /* ================= 自适应尺寸 ================= */
   function resizeCanvas(force) {
-    const rect = wrap.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.round(rect.width), h = Math.round(rect.height);
+    if (!w || !h) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (!force && w === view.w && h === view.h && dpr === view.dpr) return;
 
@@ -9676,7 +11246,7 @@
 
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(function () { resizeCanvas(false); });
-    ro.observe(wrap);
+    ro.observe(canvas);
   } else {
     window.addEventListener('resize', function () { resizeCanvas(false); });
   }
@@ -9707,6 +11277,7 @@
   setCalcSliders();
   syncCalc();
   syncIncUI();
+  syncMw245UI();
   setMode('wave');
   resizeCanvas(true);
   requestAnimationFrame(tick);
@@ -9896,6 +11467,9 @@
       return i ? 'image-' + i.getAttribute('data-imode') : null;
     }
     if (name === 'wave') {
+      if (on('#w_modeLin.is-on')) return 'wave-linear';
+      if (on('#w_modeDisp.is-on')) return 'wave-disp';
+      if (on('#w_mode245.is-on')) return 'wave-245';
       if (on('#w_modeWave.is-on')) return 'wave-wave';
       if (on('#w_modePol.is-on')) return 'wave-pol';
       if (on('#w_modeInc.is-on')) {
