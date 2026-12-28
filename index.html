@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>电磁场交互仿真实验室 · 静电场（点电荷与电偶极子）</title>
+<title>电磁场交互仿真实验室 · 01 数学基础（散度、旋度与梯度）</title>
 <style>
   :root {
     --bg: #070d18;
@@ -80,7 +80,7 @@
   .shell-note { white-space: nowrap; }
   .shell-note b { color: #7ff3e0; font-weight: 600; font-family: ui-monospace, Consolas, monospace; }
 
-  .nav-grid { display: grid; grid-template-columns: 1.14fr 1fr .91fr 1.2fr 1fr 1fr .94fr .94fr; gap: 8px; }
+  .nav-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
   .scene {
     display: flex; flex-direction: column; gap: 7px;
     min-width: 0; padding: 9px 10px 10px;
@@ -266,7 +266,7 @@
   }
   .ro-empty { color: #8ea3bd; font-size: 11px; line-height: 1.5; }
 
-  /* 场景 06 读数面板：固定宽度，避免正负号出现/消失时抖动 */
+  /* 场景 07 读数面板：固定宽度，避免正负号出现/消失时抖动 */
   #w_readout {
     width: 296px; max-width: 100%;
     font-variant-numeric: tabular-nums;
@@ -428,7 +428,7 @@
   .legend .knorm i { border-top: 1.5px solid #334155; }
   .legend .probe2 i { border-top: 1.5px dashed #64748b; }
 
-  /* ---------- 场景 03：顶部模式切换 ---------- */
+  /* ---------- 场景 05：顶部模式切换 ---------- */
   #m_cv {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; touch-action: none; cursor: crosshair;
@@ -458,7 +458,7 @@
   .btn.dir { color: #7ff3e0; border-color: rgba(45, 212, 191, .28); background: rgba(13, 148, 136, .14); }
   .btn.dir:hover { background: rgba(15, 118, 110, .3); border-color: rgba(45, 212, 191, .5); }
 
-  /* ---------- 场景 06：考点提示（可折叠） ---------- */
+  /* ---------- 场景 07：考点提示（可折叠） ---------- */
   .exam {
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 0 13px; font-size: 11px; color: #9fb2c9;
@@ -591,7 +591,7 @@
     font-size: 9.5px; color: #66798f; font-family: ui-monospace, Consolas, monospace;
   }
 
-  /* ---------- 通用参数滑杆（场景 02） ---------- */
+  /* ---------- 通用参数滑杆（场景 03） ---------- */
   .ctl { margin-top: 13px; }
   .ctl:first-of-type { margin-top: 2px; }
   .ctl-head {
@@ -720,7 +720,7 @@
   }
   .foot { margin: 2px 0 0; text-align: center; font-size: 10px; color: #5f7288; letter-spacing: .3px; }
 
-  /* ---------- 场景 02：电容器充介质对比 ---------- */
+  /* ---------- 场景 03：电容器充介质对比 ---------- */
   .cmp-wrap { display: flex; flex-direction: column; gap: 10px; }
   .cmp-wrap[hidden] { display: none; }
   .cmp-toolbar {
@@ -933,7 +933,7 @@
     .model-intro { font-size: 11.5px; padding: 10px 12px 9px; }
   }
 
-  /* ---------- 场景 07：时变电磁场 ---------- */
+  /* ---------- 场景 08：时变电磁场 ---------- */
   #t_modes { max-width: 100%; }
   #t_cv {
     display: block; width: 100%; height: clamp(420px, 52vh, 500px);
@@ -981,7 +981,7 @@
     #sceneTime .stage-hint { width: 100%; }
   }
 
-  /* ---------- 场景 08：矢量分析 ---------- */
+  /* ---------- 场景 01：矢量分析 ---------- */
   #v_cv {
     display: block; width: 100%; height: clamp(364px, 47vh, 442px);
     background: var(--canvas-bg); border-radius: 12px; touch-action: pan-y;
@@ -1000,7 +1000,7 @@
     #sceneMath .t-readings b { font-size: 12px; }
   }
 
-  /* ---------- 场景 01 深化：电偶极子 / 电容 / 静电能量 ---------- */
+  /* ---------- 场景 02 深化：电偶极子 / 电容 / 静电能量 ---------- */
   #fModes { max-width: 100%; flex-wrap: wrap; }
   .cap-struct { flex-wrap: wrap; gap: 3px; border-radius: 12px; }
   .cap-struct .seg-btn { padding: 5px 6px; font-size: 11px; min-width: 0; }
@@ -1024,7 +1024,7 @@
       <div class="logo">EM</div>
       <div>
         <h1>电磁场交互仿真实验室</h1>
-        <p class="sub" id="sceneSub">场景库 01 / 08 · 静电场 — 点电荷与电偶极子</p>
+        <p class="sub" id="sceneSub">场景库 01 / 08 · 数学基础 — 散度、旋度与梯度</p>
       </div>
     </div>
     <div class="badge">8 个场景 · 8 个已上线</div>
@@ -1036,46 +1036,46 @@
       <span class="shell-note"><b>8</b> / 8 已上线 · 点击场景进入</span>
     </div>
     <div class="nav-grid">
-      <button class="scene is-active" type="button" data-scene="field" aria-current="page">
+      <button class="scene is-active" type="button" data-scene="math" aria-current="page">
         <span class="sc-top"><span class="sc-idx">01</span><span class="sc-state on">当前</span></span>
-        <span class="sc-body"><b>静电场 · 点电荷与电偶极子</b><small>静电场</small></span>
+        <span class="sc-body"><b>数学基础</b><small>散度、旋度与梯度</small></span>
+      </button>
+      <button class="scene" type="button" data-scene="field">
+        <span class="sc-top"><span class="sc-idx">02</span><span class="sc-state on">已上线</span></span>
+        <span class="sc-body"><b>静电场</b><small>点电荷与电偶极子</small></span>
       </button>
       <button class="scene" type="button" data-scene="dielectric">
-        <span class="sc-top"><span class="sc-idx">02</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>电介质 · 极化与边界</b><small>静电场</small></span>
+        <span class="sc-top"><span class="sc-idx">03</span><span class="sc-state on">已上线</span></span>
+        <span class="sc-body"><b>电介质</b><small>极化与边界条件</small></span>
       </button>
       <button class="scene" type="button" data-scene="conduction">
-        <span class="sc-top"><span class="sc-idx">03</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>恒定电场 · 电流场</b><small>恒定电场</small></span>
+        <span class="sc-top"><span class="sc-idx">04</span><span class="sc-state on">已上线</span></span>
+        <span class="sc-body"><b>恒定电场</b><small>电流场</small></span>
       </button>
       <button class="scene" type="button" data-scene="magnetic">
-        <span class="sc-top"><span class="sc-idx">04</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>恒定磁场 · 载流导线与螺线管</b><small>恒定磁场</small></span>
+        <span class="sc-top"><span class="sc-idx">05</span><span class="sc-state on">已上线</span></span>
+        <span class="sc-body"><b>恒定磁场</b><small>电流与运动电荷</small></span>
       </button>
       <button class="scene" type="button" data-scene="image">
-        <span class="sc-top"><span class="sc-idx">05</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>静电场边值问题</b><small>镜像法 · 分离变量 · 有限差分</small></span>
+        <span class="sc-top"><span class="sc-idx">06</span><span class="sc-state on">已上线</span></span>
+        <span class="sc-body"><b>边值问题</b><small>镜像法与矩形槽</small></span>
       </button>
       <button class="scene" type="button" data-scene="wave">
-        <span class="sc-top"><span class="sc-idx">06</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>均匀平面电磁波</b><small>时变电磁场与均匀平面电磁波</small></span>
+        <span class="sc-top"><span class="sc-idx">07</span><span class="sc-state on">已上线</span></span>
+        <span class="sc-body"><b>平面波</b><small>传播、极化与反射</small></span>
       </button>
       <button class="scene" type="button" data-scene="time">
-        <span class="sc-top"><span class="sc-idx">07</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>时变电磁场</b><small>位移电流 · 电磁感应 · 能流</small></span>
-      </button>
-      <button class="scene" type="button" data-scene="math">
         <span class="sc-top"><span class="sc-idx">08</span><span class="sc-state on">已上线</span></span>
-        <span class="sc-body"><b>数学基础·散度与旋度</b><small>矢量分析 · 第 1 章</small></span>
+        <span class="sc-body"><b>时变电磁场</b><small>位移电流与电磁感应</small></span>
       </button>
     </div>
   </nav>
 
   <main>
-    <section class="workspace" id="sceneField" data-scene="field">
+    <section class="workspace" id="sceneField" data-scene="field" hidden>
     <section class="stage">
       <div class="stage-head">
-        <span class="stage-title"><span class="pulse"></span>静电场 · 点电荷与电偶极子<span class="chapter">第 2 章 · 静电场</span></span>
+        <span class="stage-title"><span class="pulse"></span>静电场 · 点电荷与电偶极子<span class="chapter">教材第 2 章</span></span>
         <span class="stage-hint">拖动电荷移动 · 悬停画布读取该点数值</span>
       </div>
       <div class="stage-modes">
@@ -1446,7 +1446,7 @@
     <section class="workspace" id="sceneDielectric" data-scene="dielectric" hidden>
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>电介质 · 极化与边界<span class="chapter">第 3 章 · 电介质与边界条件</span></span>
+          <span class="stage-title"><span class="pulse"></span>电介质<span class="chapter">极化与边界条件</span></span>
           <span class="stage-hint" id="d_stageHint">拖动介质板上下滑动 · 场线间距随 E 变化</span>
         </div>
         <div class="stage-modes">
@@ -1645,7 +1645,7 @@
     <section class="workspace" id="sceneConduction" data-scene="conduction" hidden>
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>恒定电场 · 电流场<span class="chapter">恒定电场</span></span>
+          <span class="stage-title"><span class="pulse"></span>恒定电场<span class="chapter">电流场</span></span>
           <span class="stage-hint" id="c_stageHint">拖动电极移动 · 悬停读取 J / E / σ</span>
         </div>
         <div class="stage-modes">
@@ -1931,7 +1931,7 @@
     <section class="workspace" id="sceneMagnetic" data-scene="magnetic" hidden>
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>恒定磁场 · 电流与运动电荷<span class="chapter">恒定磁场</span></span>
+          <span class="stage-title"><span class="pulse"></span>恒定磁场<span class="chapter">电流与运动电荷</span></span>
           <div class="seg" role="group" aria-label="视图模式">
             <button class="seg-btn is-on" type="button" id="m_modeStraight" aria-pressed="true">长直导线</button>
             <button class="seg-btn" type="button" id="m_modeSolenoid" aria-pressed="false">螺线管</button>
@@ -2271,7 +2271,7 @@
     <section class="workspace" id="sceneImage" data-scene="image" hidden>
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>镜像法与矩形槽<span class="chapter">静态场的边值问题</span></span>
+          <span class="stage-title"><span class="pulse"></span>边值问题<span class="chapter">镜像法与矩形槽</span></span>
           <span class="stage-hint" id="i_hint">拖动电荷移动 · 悬停读取 E / φ / σ</span>
         </div>
         <div class="stage-modes">
@@ -2574,7 +2574,7 @@
     <section class="workspace" id="sceneWave" data-scene="wave" hidden>
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>均匀平面电磁波<span class="chapter">第 7 章</span></span>
+          <span class="stage-title"><span class="pulse"></span>平面波 · 传播、极化与反射<span class="chapter">教材第 7 章</span></span>
           <span class="stage-hint" id="w_stageHint">沿 +z 传播 · 悬停查看任意位置 E / B</span>
           <div class="seg" role="group" aria-label="演示模式">
             <button class="seg-btn is-on" type="button" id="w_modeWave" aria-pressed="true">波形演示</button>
@@ -3210,7 +3210,7 @@
     <section class="workspace" id="sceneTime" data-scene="time" hidden>
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>时变电磁场<span class="chapter">第 6 章</span></span>
+          <span class="stage-title"><span class="pulse"></span>时变电磁场 · 位移电流与电磁感应<span class="chapter">教材第 6 章</span></span>
           <span class="stage-hint" id="t_hint">0–6 s 循环演示 · 暂停后可调参对照</span>
         </div>
         <div class="stage-modes">
@@ -3367,10 +3367,10 @@
       </aside>
     </section>
 
-    <section class="workspace" id="sceneMath" data-scene="math" hidden>
+    <section class="workspace" id="sceneMath" data-scene="math">
       <section class="stage">
         <div class="stage-head">
-          <span class="stage-title"><span class="pulse"></span>数学基础·散度与旋度<span class="chapter">第 1 章</span></span>
+          <span class="stage-title"><span class="pulse"></span>数学基础 · 散度、旋度与梯度<span class="chapter">教材第 1 章</span></span>
           <span class="stage-hint">右手坐标系 · +z 出屏 · 长度与场量用相对单位</span>
         </div>
         <div class="stage-modes">
@@ -4243,7 +4243,7 @@
 </script>
 
 <script>
-/* ================= 场景 01 子模式：电容计算（平行双线 / 同轴线） ================= */
+/* ================= 场景 02 子模式：电容计算（平行双线 / 同轴线） ================= */
 (function () {
   'use strict';
 
@@ -5132,7 +5132,7 @@
 </script>
 
 <script>
-/* ================= 场景 01 深化子模式：电偶极子 & 静电能量 ================= */
+/* ================= 场景 02 深化子模式：电偶极子 & 静电能量 ================= */
 (function () {
   'use strict';
 
@@ -5703,7 +5703,7 @@
 </script>
 
 <script>
-/* ================= 场景 02：电介质 · 极化与边界 ================= */
+/* ================= 场景 03：电介质 · 极化与边界 ================= */
 (function () {
   'use strict';
 
@@ -6276,7 +6276,7 @@
 </script>
 
 <script>
-/* ================= 场景 02 子模式：电容器充介质对比（新增） ================= */
+/* ================= 场景 03 子模式：电容器充介质对比（新增） ================= */
 (function () {
   'use strict';
 
@@ -6646,7 +6646,7 @@
 </script>
 
 <script>
-/* ================= 场景 03：恒定磁场 · 载流导线与螺线管 ================= */
+/* ================= 场景 05：恒定磁场 · 载流导线与螺线管 ================= */
 (function () {
   'use strict';
 
@@ -8022,7 +8022,7 @@
 </script>
 
 <script>
-/* ================= 场景 03：恒定电场 · 电流场 ================= */
+/* ================= 场景 04：恒定电场 · 电流场 ================= */
 (function () {
   'use strict';
 
@@ -9623,7 +9623,7 @@
 </script>
 
 <script>
-/* ================= 场景 05：边值问题 · 镜像法 ================= */
+/* ================= 场景 06：边值问题 · 镜像法 ================= */
 (function () {
   'use strict';
 
@@ -11352,7 +11352,7 @@
 </script>
 
 <script>
-/* ================= 场景 06：均匀平面电磁波 ================= */
+/* ================= 场景 07：均匀平面电磁波 ================= */
 (function () {
   'use strict';
 
@@ -14263,7 +14263,7 @@
 </script>
 
 <script>
-/* ================= 场景 07 · 时变电磁场 ================= */
+/* ================= 场景 08 · 时变电磁场 ================= */
 (function () {
   'use strict';
 
@@ -14637,7 +14637,7 @@
 </script>
 
 <script>
-/* ================= 场景 08 · 数学基础·散度与旋度 ================= */
+/* ================= 场景 01 · 数学基础·散度与旋度 ================= */
 (function () {
   'use strict';
 
@@ -15090,43 +15090,12 @@
   const sections = Array.prototype.slice.call(document.querySelectorAll('.workspace[data-scene]'));
   const sub = document.getElementById('sceneSub');
 
-  const META = {
-    field: {
-      sub: '场景库 01 / 08 · 静电场 — 点电荷与电偶极子',
-      title: '电磁场交互仿真实验室 · 静电场（点电荷与电偶极子）'
-    },
-    dielectric: {
-      sub: '场景库 02 / 08 · 电介质 — 极化与边界',
-      title: '电磁场交互仿真实验室 · 电介质（极化与边界）'
-    },
-    conduction: {
-      sub: '场景库 03 / 08 · 恒定电场 — 电流场',
-      title: '电磁场交互仿真实验室 · 恒定电场（电流场）'
-    },
-    magnetic: {
-      sub: '场景库 04 / 08 · 恒定磁场 — 载流导线与螺线管',
-      title: '电磁场交互仿真实验室 · 恒定磁场（载流导线与螺线管）'
-    },
-    image: {
-      sub: '场景库 05 / 08 · 静电场边值问题',
-      title: '电磁场交互仿真实验室 · 静电场边值问题'
-    },
-    wave: {
-      sub: '场景库 06 / 08 · 均匀平面电磁波 — E ⊥ B ⊥ k',
-      title: '电磁场交互仿真实验室 · 均匀平面电磁波'
-    },
-    time: {
-      sub: '场景库 07 / 08 · 时变电磁场 — 位移电流、电磁感应与能流',
-      title: '电磁场交互仿真实验室 · 时变电磁场'
-    },
-    math: {
-      sub: '场景库 08 / 08 · 数学基础·散度与旋度 — 矢量分析',
-      title: '电磁场交互仿真实验室 · 数学基础·散度与旋度'
-    }
-  };
-
   function activate(name) {
-    if (!META[name]) return;
+    const active = buttons.find(function (btn) { return btn.getAttribute('data-scene') === name; });
+    if (!active) return;
+    const num = active.querySelector('.sc-idx').textContent;
+    const title = active.querySelector('.sc-body b').textContent;
+    const detail = active.querySelector('.sc-body small').textContent;
 
     for (let i = 0; i < buttons.length; i++) {
       const btn = buttons[i];
@@ -15146,8 +15115,8 @@
       sections[i].hidden = sections[i].getAttribute('data-scene') !== name;
     }
 
-    if (sub) sub.textContent = META[name].sub;
-    document.title = META[name].title;
+    if (sub) sub.textContent = '场景库 ' + num + ' / ' + String(buttons.length).padStart(2, '0') + ' · ' + title + ' — ' + detail;
+    document.title = '电磁场交互仿真实验室 · ' + num + ' ' + title + '（' + detail + '）';
 
     // 手机端：切换场景时，将 .canvas-panel--legend 默认折叠并同步 aria
     if (window.innerWidth <= 620) {
@@ -15183,7 +15152,7 @@
   }
 
   const current = document.querySelector('.scene.is-active[data-scene]');
-  activate(current ? current.getAttribute('data-scene') : 'field');
+  activate((current || buttons[0]).getAttribute('data-scene'));
 })();
 </script>
 

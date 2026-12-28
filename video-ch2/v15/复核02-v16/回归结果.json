@@ -1,0 +1,53 @@
+{
+  "frames": 37924,
+  "clips": 18,
+  "cues": 252,
+  "burned_groups": 252,
+  "bad_frames": 0,
+  "edge_frames": 0,
+  "edge_times": [],
+  "header_intrusions": 0,
+  "header_times": [],
+  "max_caption_error": 0.0747,
+  "min_dice": 0.86527,
+  "peak_db": -2.812,
+  "true_peak_db": -2.806,
+  "clipped": 0,
+  "max_shift_ms": 0.0,
+  "min_correlation": 0.99987,
+  "layout": [],
+  "low_motion": [],
+  "ffprobe": {
+    "programs": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "1264.133333",
+        "nb_frames": "37924"
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 1,
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "duration": "1264.133333",
+        "nb_frames": "59258"
+      }
+    ],
+    "format": {
+      "duration": "1264.133333",
+      "size": "106575560"
+    }
+  },
+  "sha256": "f1b6b58cbeb218f0472e5661588122625b5f9b48319ed05124602cb4e953f7a1"
+}
