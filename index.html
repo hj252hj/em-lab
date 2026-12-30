@@ -899,6 +899,25 @@
     .canvas-panel--legend { bottom: 8px; left: 8px; }
     .readout { font-size: 11px; }
     .legend { font-size: 9.5px; }
+
+    /* 电介质和波形、极化的读数移到画布下方，保留其他波形子模式的专用布局。 */
+    :is(#d_wrap, #w_wrap:not(.is-incidence, .is-245, .is-linear, .is-disp)):not([hidden]) {
+      height: auto; min-height: 0; padding: 7px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    :is(#d_wrap, #w_wrap:not(.is-incidence, .is-245, .is-linear, .is-disp)) > canvas {
+      position: relative; inset: auto; height: 300px;
+    }
+    :is(#d_wrap, #w_wrap:not(.is-incidence, .is-245, .is-linear, .is-disp)) > .canvas-panel {
+      position: relative; inset: auto; max-width: 100%;
+    }
+    :is(#d_wrap, #w_wrap:not(.is-incidence, .is-245, .is-linear, .is-disp)) > .canvas-panel:not(.is-collapsed),
+    #d_readout, #w_wrap:not(.is-incidence, .is-245, .is-linear, .is-disp) #w_readout {
+      width: 100%; min-width: 0;
+    }
+    #w_wrap:not(.is-incidence, .is-245, .is-linear, .is-disp) #w_readout .ro-pos {
+      white-space: normal; min-width: 0;
+    }
   }
 
   /* ---------- 模型新手说明（画布下方，默认展开） ---------- */
@@ -6253,9 +6272,10 @@
 
   /* ---------- 尺寸自适应 ---------- */
   function resizeCanvas() {
-    const rect = wrap.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    if (!w || !h) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (w === view.w && h === view.h && dpr === view.dpr) return;
     view.w = w;
@@ -6268,7 +6288,7 @@
 
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(resizeCanvas);
-    ro.observe(wrap);
+    ro.observe(canvas);
   } else {
     window.addEventListener('resize', resizeCanvas);
   }
@@ -15046,6 +15066,10 @@
 (function () {
   'use strict';
 
+  // 子模式切换时，整张面板（包括按钮）跟随内容显隐。
+  const visibility = new MutationObserver(function (changes) {
+    for (const { target } of changes) target.parentElement.hidden = target.hidden;
+  });
   const contents = document.querySelectorAll('.canvas-wrap > .readout, .canvas-wrap > .legend');
   Array.prototype.forEach.call(contents, function (content, index) {
     const isReadout = content.classList.contains('readout');
@@ -15057,6 +15081,8 @@
     wrapper.className = 'canvas-panel canvas-panel--' + (isReadout ? 'readout' : 'legend');
     content.parentNode.insertBefore(wrapper, content);
     wrapper.appendChild(content);
+    wrapper.hidden = content.hidden;
+    visibility.observe(content, { attributes: true, attributeFilter: ['hidden'] });
 
     if (!content.id) content.id = 'canvas-panel-content-' + (index + 1);
     tab.className = 'canvas-panel__tab';
@@ -15117,7 +15143,13 @@
     }
 
     for (let i = 0; i < sections.length; i++) {
-      sections[i].hidden = sections[i].getAttribute('data-scene') !== name;
+      const section = sections[i];
+      section.hidden = section.getAttribute('data-scene') !== name;
+      if (section.hidden) {
+        section.querySelectorAll('details.teaching-video video').forEach(function (video) {
+          if (!video.paused) video.pause();
+        });
+      }
     }
 
     if (sub) sub.textContent = '场景库 ' + num + ' / ' + String(buttons.length).padStart(2, '0') + ' · ' + title + ' — ' + detail;
@@ -15155,6 +15187,24 @@
       activate(this.getAttribute('data-scene'));
     });
   }
+
+  const lessons = document.querySelectorAll('details.teaching-video video');
+  lessons.forEach(function (video) {
+    const details = video.closest('details.teaching-video');
+    details.addEventListener('toggle', function () {
+      if (!details.open) video.pause();
+    });
+    video.addEventListener('play', function () {
+      if (video.paused) return;
+      if (!details.open || details.closest('.workspace').hidden) {
+        video.pause();
+        return;
+      }
+      lessons.forEach(function (other) {
+        if (other !== video && !other.paused) other.pause();
+      });
+    });
+  });
 
   const current = document.querySelector('.scene.is-active[data-scene]');
   activate((current || buttons[0]).getAttribute('data-scene'));
